@@ -4,8 +4,6 @@
 
 export const CHART = {
   src: '/charts/motif5.png',
-  title: 'Свитер с косами · Спинка',
-  subtitle: 'Мотив № 5 · горловина с продольной косой',
   width: 1122,
   height: 2648,
   grid: { left: 9, right: 1089, top: 27, bottom: 2595 },
@@ -42,4 +40,14 @@ export function forward(a: Active): Active {
 export function back(a: Active): Active {
   if (a === DONE) return CHART.lastPrinted
   return Math.max(CHART.firstPrinted, a - CHART.step)
+}
+
+/** Провязанные пары: текущая пара не в счёт; «готово» — все пары. */
+export function pairsDone(a: Active): number {
+  return a === DONE ? ROW_COUNT : (a - CHART.firstPrinted) / CHART.step
+}
+
+/** Доля провязанного, 0…1. */
+export function progress(a: Active): number {
+  return pairsDone(a) / ROW_COUNT
 }

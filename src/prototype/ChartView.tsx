@@ -1,7 +1,7 @@
 // PROTOTYPE — throwaway. Схема + SVG-слой подсветки в одном трансформируемом контейнере.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Active, CHART, DONE, ROW_H, rowTop } from './chart'
-import type { Highlight } from './shared'
+import type { Highlight } from './store'
 
 type T = { s: number; tx: number; ty: number }
 

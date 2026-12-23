@@ -1,7 +1,8 @@
 // PROTOTYPE — рабочий экран: альбом → B (боковой пульт), портрет → A (классика).
 // ?layout=A|B принудительно выбирает компоновку для проверки.
 import { useSyncExternalStore } from 'react'
-import { useKeys, useKnit, useWakeLock } from './prototype/shared'
+import { useKeys, useWakeLock } from './prototype/shared'
+import { useKnit } from './prototype/store'
 import { VariantA, VariantB } from './prototype/variants'
 import './prototype/prototype.css'
 

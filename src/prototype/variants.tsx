@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { CHART, DONE } from './chart'
 import { ChartView } from './ChartView'
-import { type Highlight, JumpDialog, type Knit, pairLabel, rowLabel, type WakeStatus } from './shared'
+import { JumpDialog, pairLabel, rowLabel, type WakeStatus } from './shared'
+import type { Highlight, Knit } from './store'
 
 type VProps = { knit: Knit; wake: WakeStatus }
 
@@ -25,15 +26,14 @@ function useSheets(knit: Knit, wake: WakeStatus) {
 }
 
 function Menu({ knit, wake, onClose, onJump }: VProps & { onClose: () => void; onJump: () => void }) {
-  const time = knit.savedAt ? new Date(knit.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+  const time = knit.current.savedAt ? new Date(knit.current.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
   const w = { on: 'Экран не гаснет', off: 'Экран может погаснуть', unsupported: 'Экран может погаснуть — отключите автоблокировку', error: 'Экран может погаснуть — отключите автоблокировку' }[wake]
   return (
     <div className="p-modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="p-sheet">
         <div className="p-sheet-head">
           <div>
-            <b>{CHART.title}</b>
-            <span>{CHART.subtitle}</span>
+            <b>{knit.current.title}</b>
           </div>
           <button className="p-icon" onClick={onClose} aria-label="Закрыть">✕</button>
         </div>
@@ -72,7 +72,7 @@ function SaveError({ knit }: { knit: Knit }) {
 }
 
 function DoneBanner({ knit }: { knit: Knit }) {
-  if (knit.active !== DONE) return null
+  if (knit.current.active !== DONE) return null
   return (
     <div className="p-done">
       <strong>Деталь готова</strong>
@@ -84,7 +84,7 @@ function DoneBanner({ knit }: { knit: Knit }) {
 
 /** Номер ряда: вспыхивает при каждой смене (key = active). */
 function RowNumber({ knit, className, onClick }: { knit: Knit; className: string; onClick: () => void }) {
-  const a = knit.active
+  const a = knit.current.active
   return (
     <button className={className} onClick={onClick} aria-label="Перейти к ряду">
       <span key={String(a)} className="p-flash">{rowLabel(a)}</span>
@@ -95,7 +95,7 @@ function RowNumber({ knit, className, onClick }: { knit: Knit; className: string
 
 export function VariantA({ knit, wake }: VProps) {
   const { openJump, openMenu, sheet } = useSheets(knit, wake)
-  const a = knit.active
+  const a = knit.current.active
   return (
     <div className="va">
       <header className="va-top">
@@ -120,7 +120,7 @@ export function VariantA({ knit, wake }: VProps) {
 
 export function VariantB({ knit, wake }: VProps) {
   const { openJump, openMenu, sheet } = useSheets(knit, wake)
-  const a = knit.active
+  const a = knit.current.active
   return (
     <div className={`vb ${knit.panelSide === 'left' ? 'left' : ''}`}>
       <ChartView active={a} highlight={knit.highlight} anchor={0.62} initialZoom="fit" zoomKey="PROTOTYPE-kcr-zoom-B" className="vb-chart" />

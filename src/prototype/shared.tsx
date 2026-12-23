@@ -1,49 +1,8 @@
 // PROTOTYPE — throwaway. Общее состояние, клавиатура, wake lock, ввод номера ряда.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { type Active, back, CHART, DONE, forward, normalizeRow } from './chart'
+import { type Active, CHART, DONE, normalizeRow } from './chart'
 
-export type Highlight = 'ruler' | 'focus' | 'progress'
-export type PanelSide = 'right' | 'left'
-
-const KEY = 'PROTOTYPE-kcr-state-wipe-me'
-
-type Saved = { active: Active; highlight: Highlight; panelSide: PanelSide; savedAt: string }
-
-function load(): Saved {
-  const base: Saved = { active: CHART.firstPrinted, highlight: 'focus', panelSide: 'right', savedAt: '' }
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) return { ...base, ...(JSON.parse(raw) as Partial<Saved>) }
-  } catch {
-    /* prototype */
-  }
-  return base
-}
-
-export function useKnit() {
-  const [state, setState] = useState<Saved>(load)
-  const [saveError, setSaveError] = useState(false)
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state))
-      setSaveError(false)
-    } catch {
-      setSaveError(true)
-    }
-  }, [state])
-  const patch = (f: (s: Saved) => Partial<Saved>) =>
-    setState((s) => ({ ...s, ...f(s), savedAt: new Date().toISOString() }))
-  return {
-    ...state,
-    saveError,
-    forward: () => patch((s) => ({ active: forward(s.active) })),
-    back: () => patch((s) => ({ active: back(s.active) })),
-    jump: (n: number) => patch(() => ({ active: normalizeRow(n) })),
-    setHighlight: (highlight: Highlight) => patch(() => ({ highlight })),
-    setPanelSide: (panelSide: PanelSide) => patch(() => ({ panelSide })),
-  }
-}
-export type Knit = ReturnType<typeof useKnit>
+import type { Knit } from './store'
 
 function isTyping(t: EventTarget | null) {
   const el = t as HTMLElement | null
@@ -114,7 +73,7 @@ export function pairLabel(a: Active) {
 }
 
 export function JumpDialog({ knit, onClose }: { knit: Knit; onClose: () => void }) {
-  const [v, setV] = useState(knit.active === DONE ? '' : String(knit.active))
+  const [v, setV] = useState(knit.current.active === DONE ? '' : String(knit.current.active))
   const n = Number(v)
   const valid = v !== '' && Number.isFinite(n) && n >= CHART.firstPrinted && n <= CHART.lastPrinted + 1
   const target = valid ? normalizeRow(n) : null
