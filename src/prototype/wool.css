@@ -1,0 +1,37 @@
+/* PROTOTYPE — throwaway. «Шерстяной плакат»: бумага, тушь, горчица и цвет схемы. */
+:root {
+  --paper: #f4ecdc;
+  --sheet: #fbf6ea;
+  --ink: #1b1815;
+  --mustard: #e9a91f;
+  --mustard-text: #c08407;
+  --cream: #fbf6ea;
+  --accent: #e0392b;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --sans: 'Avenir Next', Avenir, 'Helvetica Neue', sans-serif;
+  --digits: Futura, 'Avenir Next', sans-serif;
+}
+html, body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
+button { font-family: var(--sans); }
+button:disabled { opacity: .35; }
+
+.wp-grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply; opacity: .55; z-index: 50; }
+.wp-bignum { display: block; overflow: visible; }
+.wp-sheep { display: block; overflow: visible; }
+.wp-ball { display: block; overflow: visible; }
+
+.wp-caps { font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- галерея ---------- */
+.gal { height: 100%; overflow: auto; padding: 28px 32px 60px; }
+.gal h2 { margin: 28px 0 12px; font-size: 15px; }
+.gal-row { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-end; }
+.gal figure { margin: 0; display: grid; justify-items: center; gap: 6px; font-size: 12px; }
+.gal-tex { width: 186px; height: 150px; border-radius: 4px; }

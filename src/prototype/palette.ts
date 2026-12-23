@@ -1,7 +1,7 @@
 // PROTOTYPE — throwaway. Акцентные цвета и фактуры схем.
 
 /** томат, синий, хвоя, ржавчина, розовый, слива, морская волна, уголь */
-export const ACCENTS = ['#e0392b', '#2f5d9e', '#2f6b4f', '#c4622d', '#e27a9b', '#8c3f6e', '#2f8c8c', '#3a3836'] as const
+export const ACCENTS = ['#e0392b', '#2f5d9e', '#2f6b4f', '#c4622d', '#c94f78', '#8c3f6e', '#2f8c8c', '#3a3836'] as const
 
 export type Texture = 'stockinette' | 'garter' | 'rib' | 'rice' | 'cable' | 'aran' | 'honeycomb'
 export const TEXTURES: readonly Texture[] = ['stockinette', 'garter', 'rib', 'rice', 'cable', 'aran', 'honeycomb']

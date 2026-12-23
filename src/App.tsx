@@ -5,6 +5,9 @@ import { useKeys, useWakeLock } from './prototype/shared'
 import { useKnit } from './prototype/store'
 import { VariantA, VariantB } from './prototype/variants'
 import './prototype/prototype.css'
+import './prototype/wool.css'
+import { ArtDefs, Grain } from './prototype/art'
+import { Gallery } from './prototype/Gallery'
 
 const mq = window.matchMedia('(orientation: landscape)')
 const subscribe = (f: () => void) => {
@@ -13,6 +16,18 @@ const subscribe = (f: () => void) => {
 }
 
 export default function App() {
+  if (new URLSearchParams(location.search).has('gallery'))
+    return (
+      <>
+        <ArtDefs />
+        <Gallery />
+        <Grain />
+      </>
+    )
+  return <Work />
+}
+
+function Work() {
   const landscape = useSyncExternalStore(subscribe, () => mq.matches)
   const forced = new URLSearchParams(location.search).get('layout')
   const knit = useKnit()
