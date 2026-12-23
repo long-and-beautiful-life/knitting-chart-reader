@@ -11,18 +11,18 @@ function isTyping(t: EventTarget | null) {
 }
 
 /** Пробел / ↑ — вперёд, ↓ — назад. Удержание клавиши не повторяет действие. */
-export function useKeys(knit: Knit) {
-  const ref = useRef(knit)
-  ref.current = knit
+export function useKeys(knit: Knit, enabled = true) {
+  const ref = useRef({ knit, enabled })
+  ref.current = { knit, enabled }
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (isTyping(e.target) || e.repeat) return
+      if (!ref.current.enabled || isTyping(e.target) || e.repeat) return
       if (e.key === ' ' || e.key === 'ArrowUp') {
         e.preventDefault()
-        ref.current.forward()
+        ref.current.knit.forward()
       } else if (e.key === 'ArrowDown') {
         e.preventDefault()
-        ref.current.back()
+        ref.current.knit.back()
       }
     }
     window.addEventListener('keydown', on)

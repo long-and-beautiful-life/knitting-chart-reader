@@ -58,3 +58,14 @@ export const TEXTURE_NAMES: Record<Texture, string> = {
   aran: 'Араны',
   honeycomb: 'Соты',
 }
+
+/** Размер плитки узора — для SVG-<pattern>. */
+export const TILE: Record<Texture, [number, number]> = {
+  stockinette: [14, 12],
+  garter: [16, 9],
+  rib: [14, 10],
+  rice: [14, 14],
+  cable: [36, 32],
+  aran: [36, 36],
+  honeycomb: [24, 32],
+}
