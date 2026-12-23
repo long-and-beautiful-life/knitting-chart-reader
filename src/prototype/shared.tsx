@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type Active, CHART, DONE, normalizeRow } from './chart'
 
+import { PaperSheet } from './Sheets'
 import type { Knit } from './store'
 
 function isTyping(t: EventTarget | null) {
@@ -81,28 +82,28 @@ export function JumpDialog({ knit, onClose }: { knit: Knit; onClose: () => void 
     }
   }, [target, knit, onClose])
   return (
-    <div className="p-modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <PaperSheet onClose={onClose} accent={knit.current.accent}>
       <form
-        className="p-modal"
+        className="wp-jump"
         onSubmit={(e) => {
           e.preventDefault()
           submit()
         }}
       >
-        <label className="p-modal-title" htmlFor="jump">Перейти к ряду</label>
+        <label className="wp-jump-title" htmlFor="jump">Перейти к ряду</label>
         <input id="jump" autoFocus inputMode="numeric" pattern="[0-9]*" value={v} onChange={(e) => setV(e.target.value.replace(/\D/g, ''))} />
-        <p className="p-modal-hint">
+        <p className="wp-jump-hint">
           {target === null
             ? `Номер от ${CHART.firstPrinted} до ${CHART.lastPrinted}`
             : target !== n
               ? `${n}-й идёт в паре с ${target}-м — откроется ${target}-й`
               : `Откроется ${target}-й (и ${target + 1}-й изнанка)`}
         </p>
-        <div className="p-modal-actions">
-          <button type="button" onClick={onClose}>Отмена</button>
-          <button type="submit" className="primary" disabled={target === null}>Перейти</button>
+        <div className="wp-jump-acts">
+          <button type="button" className="wp-link" onClick={onClose}>Отмена</button>
+          <button type="submit" className="wp-btn" disabled={target === null}>Перейти</button>
         </div>
       </form>
-    </div>
+    </PaperSheet>
   )
 }

@@ -2,7 +2,9 @@
 import { useState, useSyncExternalStore } from 'react'
 import { ArtDefs, Grain } from './prototype/art'
 import { Gallery } from './prototype/Gallery'
+import { DONE } from './prototype/chart'
 import { JumpDialog, useKeys, useWakeLock } from './prototype/shared'
+import { DoneScreen, Menu } from './prototype/Sheets'
 import { useKnit } from './prototype/store'
 import { WorkScreen } from './prototype/WorkScreen'
 import './prototype/wool.css'
@@ -29,13 +31,16 @@ function Work() {
   const forced = new URLSearchParams(location.search).get('layout')
   const knit = useKnit()
   const wake = useWakeLock()
-  const [sheet, setSheet] = useState<'jump' | null>(null)
+  const [sheet, setSheet] = useState<'menu' | 'jump' | null>(null)
+  const close = () => setSheet(null)
   useKeys(knit)
   const land = forced ? forced === 'B' : landscape
   return (
     <>
-      <WorkScreen knit={knit} wake={wake} landscape={land} onMenu={() => {}} onJump={() => setSheet('jump')} />
-      {sheet === 'jump' && <JumpDialog knit={knit} onClose={() => setSheet(null)} />}
+      <WorkScreen knit={knit} wake={wake} landscape={land} onMenu={() => setSheet('menu')} onJump={() => setSheet('jump')} />
+      {knit.current.active === DONE && <DoneScreen knit={knit} onBoard={close} />}
+      {sheet === 'menu' && <Menu knit={knit} wake={wake} onClose={close} onJump={() => setSheet('jump')} onBoard={close} />}
+      {sheet === 'jump' && <JumpDialog knit={knit} onClose={close} />}
     </>
   )
 }
