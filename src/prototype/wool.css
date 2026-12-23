@@ -35,3 +35,20 @@ button:disabled { opacity: .35; }
 .gal-row { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-end; }
 .gal figure { margin: 0; display: grid; justify-items: center; gap: 6px; font-size: 12px; }
 .gal-tex { width: 186px; height: 150px; border-radius: 4px; }
+
+/* ---------- схема ---------- */
+.wp-chart { position: relative; overflow: hidden; touch-action: none; background: var(--sheet); min-height: 0; isolation: isolate; }
+.wp-chart-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.wp-chart-layer img, .wp-chart-layer svg { position: absolute; inset: 0; display: block; pointer-events: none; }
+.wp-chart-layer img { mix-blend-mode: multiply; }
+.wp-band { fill: var(--mustard); opacity: .85; }
+.wp-dim { fill: rgb(251 246 234 / .8); }
+.wp-dim-stop.far { stop-color: #fbf6ea; stop-opacity: .8; }
+.wp-dim-stop.near { stop-color: #fbf6ea; stop-opacity: .35; }
+.wp-chart-thread { stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.wp-return {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) rotate(-1.5deg);
+  border: 0; padding: 9px 16px 10px; background: #fffaf0; color: var(--ink); border-radius: 3px;
+  font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+  text-decoration-color: var(--accent); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .08);
+}

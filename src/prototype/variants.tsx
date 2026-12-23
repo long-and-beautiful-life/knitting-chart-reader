@@ -104,7 +104,7 @@ export function VariantA({ knit, wake }: VProps) {
         <span className="p-icon-spacer" />
       </header>
       <SaveError knit={knit} />
-      <ChartView active={a} highlight={knit.highlight} anchor={0.62} initialZoom="readable" zoomKey="PROTOTYPE-kcr-zoom-A" className="va-chart" />
+      <ChartView active={a} highlight={knit.highlight} accent={knit.current.accent} anchor={0.62} initialZoom="readable" zoomKey="PROTOTYPE-kcr-zoom-A" className="va-chart" />
       <footer className="va-bottom">
         <button className="btn-back" onClick={knit.back} disabled={a === CHART.firstPrinted} aria-label="Назад">▼</button>
         <button className="btn-fwd" onClick={knit.forward} disabled={a === DONE}>
@@ -123,7 +123,7 @@ export function VariantB({ knit, wake }: VProps) {
   const a = knit.current.active
   return (
     <div className={`vb ${knit.panelSide === 'left' ? 'left' : ''}`}>
-      <ChartView active={a} highlight={knit.highlight} anchor={0.62} initialZoom="fit" zoomKey="PROTOTYPE-kcr-zoom-B" className="vb-chart" />
+      <ChartView active={a} highlight={knit.highlight} accent={knit.current.accent} anchor={0.62} initialZoom="fit" zoomKey="PROTOTYPE-kcr-zoom-B" className="vb-chart" />
       <aside className="vb-panel">
         <div className="vb-panel-top">
           <button className="p-icon" onClick={openMenu} aria-label="Меню">☰</button>

@@ -1,4 +1,5 @@
-// PROTOTYPE — throwaway. Схема + SVG-слой подсветки в одном трансформируемом контейнере.
+// PROTOTYPE — throwaway. Схема + слои подсветки в одном трансформируемом контейнере.
+// Порядок слоёв: мазок и тон «Прогресса» → картинка (умножение) → затухание и нить.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Active, CHART, DONE, ROW_H, rowTop } from './chart'
 import type { Highlight } from './store'
@@ -8,6 +9,10 @@ type T = { s: number; tx: number; ty: number }
 type Props = {
   active: Active
   highlight: Highlight
+  /** Цвет схемы: нить и тон «Прогресса». */
+  accent: string
+  /** Нижний край активного ряда в px контейнера схемы; null — «готово» или ещё не размечено. */
+  onBand?: (b: { y: number } | null) => void
   /** Где по высоте окна держать активную строку (0 — верх, 1 — низ). */
   anchor: number
   /** 'fit' — вся ширина схемы; 'readable' — клетка не меньше READABLE_CELL px, схема прижата вправо. */
@@ -22,12 +27,11 @@ const READABLE_CELL = 18
 const FADE_ROWS = 5
 const FAR = CHART.width * 6
 
-export function ChartView({ active, highlight, anchor, initialZoom, zoomKey, className }: Props) {
+export function ChartView({ active, highlight, accent, onBand, anchor, initialZoom, zoomKey, className }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [t, setT] = useState<T | null>(null)
   const [animate, setAnimate] = useState(false)
-  const [trail, setTrail] = useState<{ row: number; key: number } | null>(null)
   const prevActive = useRef(active)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const gesture = useRef<{ dist: number; mid: { x: number; y: number }; moved: number } | null>(null)
@@ -67,12 +71,17 @@ export function ChartView({ active, highlight, anchor, initialZoom, zoomKey, cla
   useEffect(() => {
     const prev = prevActive.current
     prevActive.current = active
-    if (prev !== DONE && prev !== active) setTrail({ row: prev, key: Date.now() })
+    if (prev === active) return
     if (!size.w) return
     setAnimate(true)
     setT((p) => (p ? place(p.s, p.tx) : p))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active])
+
+  const bandY = t && active !== DONE ? (rowTop(active) + ROW_H + 2) * t.s + t.ty : null
+  useLayoutEffect(() => {
+    onBand?.(bandY === null ? null : { y: bandY })
+  }, [bandY, onBand])
 
   const recenter = () => {
     setAnimate(true)
@@ -177,11 +186,13 @@ export function ChartView({ active, highlight, anchor, initialZoom, zoomKey, cla
   const top = active === DONE ? 0 : rowTop(active)
   const bottom = top + ROW_H
   const fade = FADE_ROWS * ROW_H
+  const on = active !== DONE
+  const box3 = { width: CHART.width, height: CHART.height, viewBox: `0 0 ${CHART.width} ${CHART.height}`, overflow: 'visible' as const }
 
   return (
     <div
       ref={box}
-      className={`p-chart ${className ?? ''}`}
+      className={`wp-chart ${className ?? ''}`}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
@@ -190,7 +201,7 @@ export function ChartView({ active, highlight, anchor, initialZoom, zoomKey, cla
     >
       {t && (
         <div
-          className="p-chart-layer"
+          className="wp-chart-layer"
           style={{
             width: CHART.width,
             height: CHART.height,
@@ -198,52 +209,54 @@ export function ChartView({ active, highlight, anchor, initialZoom, zoomKey, cla
             transition: animate ? 'transform 260ms cubic-bezier(.2,.7,.2,1)' : 'none',
           }}
         >
+          <svg {...box3} className="wp-under">
+            {on && highlight === 'progress' && <rect x={-FAR} y={bottom} width={FAR * 3} height={FAR} fill={accent} opacity={0.12} />}
+            {on && <path d={bandPath(active, top - 2, bottom + 2)} className="wp-band" />}
+          </svg>
           <img src={CHART.src} width={CHART.width} height={CHART.height} draggable={false} alt="" />
-          <svg width={CHART.width} height={CHART.height} viewBox={`0 0 ${CHART.width} ${CHART.height}`} overflow="visible">
+          <svg {...box3} className="wp-over">
             <defs>
               <linearGradient id="fade-up" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" className="p-dim-stop far" />
-                <stop offset="1" className="p-dim-stop near" />
+                <stop offset="0" className="wp-dim-stop far" />
+                <stop offset="1" className="wp-dim-stop near" />
               </linearGradient>
               <linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" className="p-dim-stop near" />
-                <stop offset="1" className="p-dim-stop far" />
+                <stop offset="0" className="wp-dim-stop near" />
+                <stop offset="1" className="wp-dim-stop far" />
               </linearGradient>
             </defs>
-
-            {active !== DONE && highlight === 'focus' && (
+            {on && highlight === 'focus' && (
               <>
-                <rect x={-FAR} y={-FAR} width={FAR * 3} height={FAR + top - fade} className="p-dim" />
+                <rect x={-FAR} y={-FAR} width={FAR * 3} height={FAR + top - fade} className="wp-dim" />
                 <rect x={-FAR} y={top - fade} width={FAR * 3} height={fade} fill="url(#fade-up)" />
                 <rect x={-FAR} y={bottom} width={FAR * 3} height={fade} fill="url(#fade-down)" />
-                <rect x={-FAR} y={bottom + fade} width={FAR * 3} height={FAR} className="p-dim" />
+                <rect x={-FAR} y={bottom + fade} width={FAR * 3} height={FAR} className="wp-dim" />
               </>
             )}
-            {active !== DONE && highlight === 'progress' && (
-              <rect x={-FAR} y={bottom} width={FAR * 3} height={FAR} className="p-done-rows" />
-            )}
-
-            {trail && trail.row !== active && (
-              <rect key={trail.key} x={-FAR} y={rowTop(trail.row)} width={FAR * 3} height={ROW_H} className="p-trail" />
-            )}
-
-            {active !== DONE && (
-              <g>
-                <rect x={-FAR} y={top} width={FAR * 3} height={ROW_H} className="p-band" />
-                <line x1={-FAR} x2={FAR * 2} y1={top} y2={top} className="p-band-edge" />
-                <line x1={-FAR} x2={FAR * 2} y1={bottom} y2={bottom} className="p-band-edge" />
-              </g>
-            )}
+            {on && <line x1={-FAR} x2={FAR * 2} y1={bottom + 2} y2={bottom + 2} stroke={accent} className="wp-chart-thread" />}
           </svg>
         </div>
       )}
       {away && (
-        <button className="p-return" onPointerDown={(e) => e.stopPropagation()} onClick={recenter}>
-          ↩ К ряду {active}
+        <button className="wp-return" onPointerDown={(e) => e.stopPropagation()} onClick={recenter}>
+          к ряду {active}
         </button>
       )}
     </div>
   )
+}
+
+/** Мазок с чуть волнистыми краями; волна постоянна для ряда. */
+function bandPath(row: number, y0: number, y1: number): string {
+  const STEP = 40
+  const from = -100
+  const to = CHART.width + 100
+  const wob = (i: number, k: number) => Math.sin(row * 12.9898 + i * 78.233 + k) * 1.5
+  const xs: number[] = []
+  for (let x = from; x <= to; x += STEP) xs.push(x)
+  const topEdge = xs.map((x, i) => `L${x} ${(y0 + wob(i, 0)).toFixed(1)}`).join(' ')
+  const botEdge = [...xs].reverse().map((x, i) => `L${x} ${(y1 + wob(i, 3)).toFixed(1)}`).join(' ')
+  return `M${-FAR} ${y0} ${topEdge} L${FAR * 2} ${y0} L${FAR * 2} ${y1} ${botEdge} L${-FAR} ${y1} Z`
 }
 
 function clamp(v: number, a: number, b: number) {
