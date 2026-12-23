@@ -38,6 +38,9 @@ export function WorkScreen({ knit, landscape, onMenu, onJump }: Props) {
     const dir = left ? 1 : -1
     const edgeX = (left ? c.left : c.right) - r.left
     let y = c.top - r.top + band.y
+    const outside = y < c.top - r.top || y > c.bottom - r.top
+    // В портрете схема посреди экрана: уводить нить за её край некуда — прячем, пока ряд вне схемы.
+    if (outside && !landscape) return setGeo(null)
     if (y < c.top - r.top) y = c.top - r.top - 40
     if (y > c.bottom - r.top) y = c.bottom - r.top + 40
     setGeo({ from: { x: b.left - r.left + b.width / 2, y: b.top - r.top + 6 }, to: { x: edgeX, y }, dir })

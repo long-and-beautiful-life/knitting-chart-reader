@@ -1,5 +1,6 @@
 // PROTOTYPE — throwaway. Окна поверх рабочего экрана: меню и «Деталь готова».
 import type { CSSProperties, ReactNode } from 'react'
+import { Grain } from './art'
 import { CHART } from './chart'
 import type { WakeStatus } from './shared'
 import { Sheep } from './Sheep'
@@ -93,6 +94,7 @@ export function DoneScreen({ knit, onBoard }: { knit: Knit; onBoard(): void }) {
         <button className="wp-btn" onClick={onBoard}>К моим схемам</button>
         <button className="wp-link" onClick={knit.back}>Вернуться к {CHART.lastPrinted}-му</button>
       </div>
+      <Grain />
     </div>
   )
 }

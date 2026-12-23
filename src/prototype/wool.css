@@ -18,7 +18,8 @@ html, body { background: var(--paper); color: var(--ink); font-family: var(--san
 button { font-family: var(--sans); }
 button:disabled { opacity: .35; }
 
-.wp-grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply; opacity: .55; z-index: 50; }
+/* Зерно лежит на бумаге, но не на листе схемы: схема (.ws-chart, z-index 2) выше зерна. */
+.wp-grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply; opacity: .55; z-index: 1; }
 .wp-bignum { display: block; overflow: visible; }
 .wp-sheep { display: block; overflow: visible; }
 .wp-ball { display: block; overflow: visible; }
@@ -57,7 +58,7 @@ button:disabled { opacity: .35; }
 .ws { position: relative; height: 100%; overflow: hidden; background: var(--paper); }
 .ws button { border: 0; background: none; padding: 0; color: inherit; }
 .wp-thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 5; }
-.ws-chart { position: relative; min-height: 0; min-width: 0; }
+.ws-chart { position: relative; z-index: 2; min-height: 0; min-width: 0; }
 .ws-chart-view { position: absolute; inset: 0; }
 .ws-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .ws-title { color: var(--mustard-text); line-height: 1.45; padding-top: 4px; }

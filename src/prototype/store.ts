@@ -1,6 +1,6 @@
 // PROTOTYPE — throwaway. Состояние: несколько схем, у каждой свой цвет, фактура и активный ряд.
 import { useEffect, useState } from 'react'
-import { type Active, back, CHART, DONE, forward, normalizeRow } from './chart'
+import { type Active, back, DONE, forward, normalizeRow } from './chart'
 import { ACCENTS, pickUnused, type Texture, TEXTURES } from './palette'
 
 export type Highlight = 'ruler' | 'focus' | 'progress'
@@ -31,8 +31,24 @@ function seed(): State {
 }
 
 function validActive(a: unknown): a is Active {
-  return a === DONE || (typeof a === 'number' && a >= CHART.firstPrinted && a <= CHART.lastPrinted)
+  return a === DONE || (typeof a === 'number' && Number.isInteger(a) && normalizeRow(a) === a)
 }
+
+function validChart(c: unknown): c is Knitting {
+  if (!c || typeof c !== 'object') return false
+  const k = c as Record<string, unknown>
+  return (
+    typeof k.id === 'string' &&
+    typeof k.title === 'string' &&
+    (ACCENTS as readonly unknown[]).includes(k.accent) &&
+    (TEXTURES as readonly unknown[]).includes(k.texture) &&
+    validActive(k.active) &&
+    typeof k.savedAt === 'string'
+  )
+}
+
+const HIGHLIGHT_KEYS: readonly Highlight[] = ['ruler', 'focus', 'progress']
+const SIDES: readonly PanelSide[] = ['right', 'left']
 
 function load(): State {
   try {
@@ -42,14 +58,14 @@ function load(): State {
     const ok =
       Array.isArray(s.charts) &&
       s.charts.length > 0 &&
-      s.charts.every((c) => c && typeof c.id === 'string' && validActive(c.active)) &&
+      s.charts.every(validChart) &&
       s.charts.some((c) => c.id === s.currentId)
     if (!ok) return seed()
     return {
       charts: s.charts!,
       currentId: s.currentId!,
-      highlight: s.highlight ?? 'focus',
-      panelSide: s.panelSide ?? 'right',
+      highlight: HIGHLIGHT_KEYS.includes(s.highlight as Highlight) ? s.highlight! : 'focus',
+      panelSide: SIDES.includes(s.panelSide as PanelSide) ? s.panelSide! : 'right',
     }
   } catch {
     return seed()
