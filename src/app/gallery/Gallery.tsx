@@ -1,4 +1,5 @@
 // ?gallery — основа стиля на одной странице для сверки глазами с прототипом.
+import { ACCENT_IDS } from '../model/types.ts'
 import { accentVars, ACCENTS, CREAM, INK, MUSTARD, MUSTARD_TEXT, PAPER, SHEET } from '../style/palette.ts'
 import { ROUGH } from '../style/PaperDefs.tsx'
 import './gallery.css'
@@ -34,8 +35,8 @@ export function Gallery() {
 
       <h2>Акценты схем</h2>
       <div className="gallery-row">
-        {ACCENTS.map((a) => (
-          <figure key={a.id}>
+        {ACCENT_IDS.map((id) => ACCENTS[id]).map((a) => (
+          <figure key={a.name}>
             <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden>
               <circle cx="48" cy="48" r="43" fill={a.hex} filter={ROUGH} />
               <text x="48" y="58" textAnchor="middle" fill={CREAM} style={{ fontFamily: 'var(--digits)' }} fontWeight="700" fontSize="30">
@@ -62,7 +63,7 @@ export function Gallery() {
         </figure>
         <figure>
           <svg width="230" height="100" viewBox="0 0 230 100" aria-hidden>
-            <text x="4" y="86" fill={ACCENTS[0].hex} filter={ROUGH} style={{ fontFamily: 'var(--digits)' }} fontWeight="700" fontSize="118" letterSpacing="-5">
+            <text x="4" y="86" fill={ACCENTS.tomato.hex} filter={ROUGH} style={{ fontFamily: 'var(--digits)' }} fontWeight="700" fontSize="118" letterSpacing="-5">
               137
             </text>
           </svg>
@@ -89,7 +90,7 @@ export function Gallery() {
       </div>
 
       <h2>Шрифты</h2>
-      <div className="gallery-type" style={accentVars(ACCENTS[0])}>
+      <div className="gallery-type" style={accentVars('tomato')}>
         <span className="digits gallery-digits">137 · 213</span>
         <span className="caps gallery-mustard">Свитер с косами · Спинка</span>
         <strong>Мои схемы</strong>
@@ -110,7 +111,7 @@ export function Gallery() {
 function Blob({ rough = false }: { rough?: boolean }) {
   return (
     <svg width="120" height="100" viewBox="0 0 120 100" aria-hidden>
-      <rect x="10" y="10" width="100" height="80" rx="6" fill={ACCENTS[1].hex} filter={rough ? ROUGH : undefined} />
+      <rect x="10" y="10" width="100" height="80" rx="6" fill={ACCENTS.blue.hex} filter={rough ? ROUGH : undefined} />
     </svg>
   )
 }
