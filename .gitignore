@@ -27,3 +27,6 @@ dist-ssr
 public/charts/*.png
 public/charts/*.jpg
 public/charts/*.pdf
+
+# Макеты визуального брейншторма
+.superpowers/
