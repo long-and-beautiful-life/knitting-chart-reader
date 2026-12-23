@@ -1,0 +1,22 @@
+// PROTOTYPE — рабочий экран: альбом → B (боковой пульт), портрет → A (классика).
+// ?layout=A|B принудительно выбирает компоновку для проверки.
+import { useSyncExternalStore } from 'react'
+import { useKeys, useKnit, useWakeLock } from './prototype/shared'
+import { VariantA, VariantB } from './prototype/variants'
+import './prototype/prototype.css'
+
+const mq = window.matchMedia('(orientation: landscape)')
+const subscribe = (f: () => void) => {
+  mq.addEventListener('change', f)
+  return () => mq.removeEventListener('change', f)
+}
+
+export default function App() {
+  const landscape = useSyncExternalStore(subscribe, () => mq.matches)
+  const forced = new URLSearchParams(location.search).get('layout')
+  const knit = useKnit()
+  const wake = useWakeLock()
+  useKeys(knit)
+  const useB = forced ? forced === 'B' : landscape
+  return useB ? <VariantB knit={knit} wake={wake} /> : <VariantA knit={knit} wake={wake} />
+}
