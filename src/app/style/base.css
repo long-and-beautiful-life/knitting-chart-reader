@@ -49,3 +49,10 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .shell-screen {
   height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
 }
+.shell-actions { display: flex; gap: 16px; }
+
+.save-error {
+  position: fixed; z-index: 30; top: calc(10px + var(--safe-t)); left: 50%; margin: 0; max-width: calc(100% - 32px);
+  transform: translateX(-50%) rotate(-1deg);
+  background: var(--mustard); color: var(--ink); padding: 10px 16px; border-radius: 3px; font-weight: 700; font-size: 14px;
+}

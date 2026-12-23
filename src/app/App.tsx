@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { Board } from './board/Board.tsx'
 import { startView, type View } from './navigation.ts'
+import { SaveError } from './SaveError.tsx'
+import { libraryStore, useLibrary } from './storage/useLibrary.ts'
 import { Grain, PaperDefs } from './style/PaperDefs.tsx'
 import { WorkScreen } from './work/WorkScreen.tsx'
 
@@ -25,7 +27,29 @@ export function App() {
 }
 
 function Screens() {
-  // Последняя открытая схема придёт из хранилища (ROW-5); пока схем нет.
-  const [view, setView] = useState<View>(() => startView(null))
-  return view === 'work' ? <WorkScreen onBoard={() => setView('board')} /> : <Board onOpen={() => setView('work')} />
+  const { library, saveError } = useLibrary()
+  const [view, setView] = useState<View>(() => startView(library.settings.lastChartId))
+  const current = library.charts.find((c) => c.id === library.settings.lastChartId)
+  return (
+    <>
+      {view === 'work' && current ? (
+        <WorkScreen
+          chart={current}
+          project={library.projects.find((p) => p.id === current.projectId)}
+          onForward={libraryStore.forward}
+          onBack={libraryStore.back}
+          onBoard={() => setView('board')}
+        />
+      ) : (
+        <Board
+          library={library}
+          onOpen={(id) => {
+            libraryStore.open(id)
+            setView('work')
+          }}
+        />
+      )}
+      {saveError && <SaveError />}
+    </>
+  )
 }
