@@ -14,5 +14,6 @@ const prototypeEntry: Plugin = {
 export default defineConfig(({ mode }) => ({
   plugins: [react(), mode === 'prototype' && prototypeEntry],
   server: { host: true },
-  test: { include: ['src/**/*.test.{ts,tsx}'] },
+  // css: base.css?raw в palette.test.ts — без этого Vitest отдаёт CSS пустым.
+  test: { include: ['src/**/*.test.{ts,tsx}'], css: true },
 }))
