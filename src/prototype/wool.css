@@ -52,3 +52,52 @@ button:disabled { opacity: .35; }
   font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
   text-decoration-color: var(--accent); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .08);
 }
+
+/* ---------- рабочий экран ---------- */
+.ws { position: relative; height: 100%; overflow: hidden; background: var(--paper); }
+.ws button { border: 0; background: none; padding: 0; color: inherit; }
+.wp-thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 5; }
+.ws-chart { position: relative; min-height: 0; min-width: 0; }
+.ws-chart-view { position: absolute; inset: 0; }
+.ws-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ws-title { color: var(--mustard-text); line-height: 1.45; padding-top: 4px; }
+.ws-menu { font-size: 22px; line-height: 1; width: 40px; height: 40px; margin: -8px -10px 0 0; flex: none; }
+.ws-num { display: grid; justify-items: start; text-align: left; }
+.ws-lbl { letter-spacing: .2em; }
+.ws-stamp { display: block; animation: ws-stamp .2s ease-out; transform-origin: 20% 60%; }
+@keyframes ws-stamp { from { transform: scale(1.06); } to { transform: scale(1); } }
+.ws-done-word { display: block; font-weight: 700; font-size: 44px; letter-spacing: -.02em; color: var(--accent); }
+.ws-sub { font-size: 15px; font-weight: 500; margin-top: 6px; }
+.ws-cap { font-size: 12.5px; font-weight: 500; opacity: .7; margin-top: 2px; }
+.ws-acts { display: flex; align-items: flex-end; gap: 14px; }
+.ws-back { display: grid; justify-items: center; gap: 4px; }
+.ws-back .wp-caps { font-size: 10.5px; letter-spacing: .14em; }
+.ws-ball { display: block; border-radius: 50%; }
+.ws-ball:active:not(:disabled) svg, .ws-back:active:not(:disabled) svg { transform: scale(.96); }
+.ws-save-error {
+  position: absolute; z-index: 30; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%) rotate(-1deg);
+  background: var(--mustard); color: var(--ink); padding: 10px 16px; border-radius: 3px; font-weight: 700; font-size: 14px;
+}
+
+/* альбом */
+.ws.land { display: flex; }
+.ws.land.left { flex-direction: row-reverse; }
+.ws.land .ws-chart { flex: 1; }
+.ws-col {
+  width: clamp(240px, 30vw, 320px); flex: none; display: flex; flex-direction: column;
+  padding: calc(22px + var(--safe-t)) calc(22px + var(--safe-r)) calc(22px + var(--safe-b)) 26px;
+}
+.ws.left .ws-col { padding-left: calc(22px + var(--safe-l)); padding-right: 26px; }
+.ws.land .ws-num { margin-top: 22px; }
+.ws.land .ws-sheep { margin: 18px 0 0 -8px; }
+.ws.land .ws-acts { margin-top: auto; }
+.ws.left .ws-acts { flex-direction: row-reverse; justify-content: flex-end; }
+
+/* портрет */
+.ws.port { display: grid; grid-template-rows: auto auto 1fr auto; }
+.ws.port .ws-head { padding: calc(14px + var(--safe-t)) 18px 0; }
+.ws-info { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 4px 18px 12px; }
+.ws.port .ws-sub { font-size: 14px; margin-top: 2px; }
+.ws.port .ws-sheep { display: grid; justify-items: end; text-align: right; }
+.ws.port .ws-chart { margin: 0 16px; }
+.ws.port .ws-acts { justify-content: space-between; align-items: center; padding: 10px 22px calc(14px + var(--safe-b)); }

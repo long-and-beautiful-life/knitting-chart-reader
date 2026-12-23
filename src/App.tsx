@@ -1,13 +1,11 @@
-// PROTOTYPE — рабочий экран: альбом → B (боковой пульт), портрет → A (классика).
-// ?layout=A|B принудительно выбирает компоновку для проверки.
-import { useSyncExternalStore } from 'react'
-import { useKeys, useWakeLock } from './prototype/shared'
-import { useKnit } from './prototype/store'
-import { VariantA, VariantB } from './prototype/variants'
-import './prototype/prototype.css'
-import './prototype/wool.css'
+// PROTOTYPE — рабочий экран «шерстяной плакат». ?layout=A (портрет) | B (альбом) — принудительно; ?gallery — примитивы.
+import { useState, useSyncExternalStore } from 'react'
 import { ArtDefs, Grain } from './prototype/art'
 import { Gallery } from './prototype/Gallery'
+import { JumpDialog, useKeys, useWakeLock } from './prototype/shared'
+import { useKnit } from './prototype/store'
+import { WorkScreen } from './prototype/WorkScreen'
+import './prototype/wool.css'
 
 const mq = window.matchMedia('(orientation: landscape)')
 const subscribe = (f: () => void) => {
@@ -16,15 +14,14 @@ const subscribe = (f: () => void) => {
 }
 
 export default function App() {
-  if (new URLSearchParams(location.search).has('gallery'))
-    return (
-      <>
-        <ArtDefs />
-        <Gallery />
-        <Grain />
-      </>
-    )
-  return <Work />
+  const gallery = new URLSearchParams(location.search).has('gallery')
+  return (
+    <>
+      <ArtDefs />
+      {gallery ? <Gallery /> : <Work />}
+      <Grain />
+    </>
+  )
 }
 
 function Work() {
@@ -32,7 +29,13 @@ function Work() {
   const forced = new URLSearchParams(location.search).get('layout')
   const knit = useKnit()
   const wake = useWakeLock()
+  const [sheet, setSheet] = useState<'jump' | null>(null)
   useKeys(knit)
-  const useB = forced ? forced === 'B' : landscape
-  return useB ? <VariantB knit={knit} wake={wake} /> : <VariantA knit={knit} wake={wake} />
+  const land = forced ? forced === 'B' : landscape
+  return (
+    <>
+      <WorkScreen knit={knit} wake={wake} landscape={land} onMenu={() => {}} onJump={() => setSheet('jump')} />
+      {sheet === 'jump' && <JumpDialog knit={knit} onClose={() => setSheet(null)} />}
+    </>
+  )
 }

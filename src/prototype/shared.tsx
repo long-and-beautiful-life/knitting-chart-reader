@@ -63,13 +63,10 @@ export function useWakeLock(): WakeStatus {
   return status
 }
 
-export function rowLabel(a: Active) {
-  return a === DONE ? 'Готово' : String(a)
-}
-
-export function pairLabel(a: Active) {
-  if (a === DONE) return 'Деталь готова'
-  return a >= CHART.lastPrinted ? `${a}-й — последний ряд` : `+ ${a + 1}-й изнанка`
+/** Подпись на клубке: куда шагнёт «Дальше». */
+export function stepLabel(a: Active): string {
+  if (a === DONE) return ''
+  return a >= CHART.lastPrinted ? 'и готово' : `к ${a + 2}-му`
 }
 
 export function JumpDialog({ knit, onClose }: { knit: Knit; onClose: () => void }) {
