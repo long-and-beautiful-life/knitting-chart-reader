@@ -1,37 +1,47 @@
 // Вязаный образец: пунктир — вся схема, снизу растёт вязаная часть с фактурой, сверху на спице — петли.
-// Спица и петли — айдентика (согласуется с владелицей).
+// Фактура — иллюстрация владелицы (textures.ts) со своим неровным краем; спица и петли — айдентика.
 import { type Ref, useId } from 'react'
 import type { Texture } from '../model/types.ts'
-import { INK } from '../style/palette.ts'
+import { INK, PAPER } from '../style/palette.ts'
 import { ROUGH } from '../style/PaperDefs.tsx'
 import type { SwatchLayout } from './swatch.ts'
-import { textureMarkup, textureTile } from './textures.ts'
+import { knit, KNIT_H, KNIT_W } from './textures.ts'
 
 const WOOD = '#b68845'
 const WOOD_DARK = '#8c6530'
 /** Шаг петель на спице, px. */
 const LOOP = 10
 
-type Props = { layout: SwatchLayout; color: string; texture: Texture; knobRef?: Ref<SVGCircleElement> }
+type Props = { layout: SwatchLayout; color: string; texture: Texture; seed: number; knobRef?: Ref<SVGCircleElement> }
 
-export function Swatch({ layout: { w, h, knitH, done, needle }, color, texture, knobRef }: Props) {
+export function Swatch({ layout: { w, h, knitH, done, needle }, color, texture, seed, knobRef }: Props) {
   const id = useId()
-  const tile = textureTile(texture)
   const y = h - knitH
   const loops = Math.floor((w - 6) / LOOP)
+  const art = knitH > 0 ? knit(texture, color, seed) : null
   return (
     <svg className="swatch-art" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden>
-      <defs>
-        {/* Узор привязан к низу образца: растущая часть не «едет» по фактуре. */}
-        <pattern id={`${id}tex`} width={tile.w} height={tile.h} patternUnits="userSpaceOnUse" y={h % tile.h}>
-          <g dangerouslySetInnerHTML={{ __html: textureMarkup(texture) }} />
-        </pattern>
-      </defs>
+      {art && (
+        <defs>
+          {/* Неровный край рисунка — обтравкой, а не закраской бумагой: в стопке образцы лежат друг на друге. */}
+          <clipPath id={`${id}rim`}>
+            <path d={`${art.rim}Z`} />
+          </clipPath>
+          {/* Связанная часть — низ образца: рисунок привязан к низу и не «едет», пока она растёт. */}
+          <clipPath id={`${id}knit`}>
+            <rect x="-4" y={y} width={w + 8} height={knitH + 4} />
+          </clipPath>
+        </defs>
+      )}
       {!done && <rect x="1" y="1" width={w - 2} height={h - 2} rx="5" fill="none" stroke={INK} strokeOpacity=".32" strokeWidth="1.6" strokeDasharray="6 5" />}
-      {knitH > 0 && (
-        <g filter={ROUGH}>
-          <rect x="0" y={y} width={w} height={knitH} rx="4" fill={color} />
-          <rect x="0" y={y} width={w} height={knitH} rx="4" fill={`url(#${id}tex)`} />
+      {art && (
+        <g clipPath={`url(#${id}knit)`}>
+          <g transform={`scale(${w / KNIT_W} ${h / KNIT_H})`}>
+            <g clipPath={`url(#${id}rim)`}>
+              <g dangerouslySetInnerHTML={{ __html: art.body }} />
+              <path d={art.grain} fill={PAPER} opacity=".36" />
+            </g>
+          </g>
         </g>
       )}
       {needle && (

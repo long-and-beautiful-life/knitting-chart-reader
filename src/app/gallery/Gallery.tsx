@@ -1,6 +1,5 @@
 // ?gallery — основа стиля на одной странице для сверки глазами с прототипом.
-import { useId } from 'react'
-import { TEXTURE_NAMES, textureMarkup, textureTile } from '../board/textures.ts'
+import { knitSvg, TEXTURE_NAMES } from '../board/textures.ts'
 import { ACCENT_IDS, TEXTURES } from '../model/types.ts'
 import { accentVars, ACCENTS, CREAM, INK, MUSTARD, MUSTARD_TEXT, PAPER, SHEET } from '../style/palette.ts'
 import { ROUGH } from '../style/PaperDefs.tsx'
@@ -16,7 +15,6 @@ const INKS = [
 ]
 
 export function Gallery() {
-  const ids = useId()
   return (
     <div className="gallery">
       <h1 className="caps">Основа стиля</h1>
@@ -56,25 +54,12 @@ export function Gallery() {
 
       <h2>Фактуры образцов</h2>
       <div className="gallery-row">
-        {TEXTURES.map((t, i) => {
-          const tile = textureTile(t)
-          return (
-            <figure key={t}>
-              <svg width="186" height="150" viewBox="0 0 186 150" aria-hidden>
-                <defs>
-                  <pattern id={`${ids}${t}`} width={tile.w} height={tile.h} patternUnits="userSpaceOnUse">
-                    <g dangerouslySetInnerHTML={{ __html: textureMarkup(t) }} />
-                  </pattern>
-                </defs>
-                <g filter={ROUGH}>
-                  <rect width="186" height="150" rx="4" fill={ACCENTS[ACCENT_IDS[i]].hex} />
-                  <rect width="186" height="150" rx="4" fill={`url(#${ids}${t})`} />
-                </g>
-              </svg>
-              <figcaption>{TEXTURE_NAMES[t]}</figcaption>
-            </figure>
-          )
-        })}
+        {TEXTURES.map((t, i) => (
+          <figure key={t}>
+            <span style={{ display: 'block', width: 186 }} aria-hidden dangerouslySetInnerHTML={{ __html: knitSvg(t, ACCENTS[ACCENT_IDS[i]].hex, 97, PAPER).replace('width="216" height="252"', 'width="186" height="217"') }} />
+            <figcaption>{TEXTURE_NAMES[t]}</figcaption>
+          </figure>
+        ))}
       </div>
 
       <h2>Неровный край</h2>

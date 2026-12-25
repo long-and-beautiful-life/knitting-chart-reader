@@ -1,106 +1,203 @@
-// Фактуры образцов — айдентика: рисунок согласуется с владелицей и может быть заменён её иллюстрациями.
-// Плитка узора: светлые петли и тёмные тени поверх цвета схемы — как плакатный знак вязки.
+// Фактуры образцов — иллюстрации владелицы (набор rowline-v4): десять вязок, каждая рисуется целым образцом
+// 216 × 252 со своим неровным краем и крапом бумаги. Рисунок перенесён из набора как есть; тот же цвет и то же
+// «зерно» случайности (seed) дают тот же образец на любом устройстве.
 import type { Texture } from '../model/types.ts'
 
-/** Светлая петля и тень. Цвет схемы лежит снизу, так что узор работает на любом из двенадцати цветов. */
-const LIGHT = "stroke='#fbf6ea' fill='none' stroke-linecap='round' stroke-linejoin='round'"
-const SHADE = "stroke='#000' fill='none' stroke-linecap='round' stroke-linejoin='round'"
+/** Размер образца в системе координат рисунка. */
+export const KNIT_W = 216
+export const KNIT_H = 252
 
-type Tile = { w: number; h: number; body: string }
-
-/** Петля лицевой глади: две ножки «сердечком», чуть изогнутые. */
-const vStitch = (x: number, y: number, w: number, h: number, sw = 2.1, op = 0.5) =>
-  `<path d='M${x} ${y} Q${x + w * 0.18} ${y + h * 0.62} ${x + w / 2} ${y + h}' ${LIGHT} stroke-width='${sw}' stroke-opacity='${op}'/>` +
-  `<path d='M${x + w} ${y} Q${x + w * 0.82} ${y + h * 0.62} ${x + w / 2} ${y + h}' ${LIGHT} stroke-width='${sw}' stroke-opacity='${op}'/>`
-
-/** Изнаночная «бусина» — короткая выпуклая дуга. */
-const bump = (x: number, y: number, w: number, op = 0.45, sw = 2.4) =>
-  `<path d='M${x} ${y} Q${x + w / 2} ${y - w * 0.45} ${x + w} ${y}' ${LIGHT} stroke-width='${sw}' stroke-opacity='${op}'/>`
-
-const TILES: Record<Texture, Tile> = {
-  // Лицевая гладь: столбики петель-«галочек», между столбиками лёгкая тень.
-  stockinette: {
-    w: 14,
-    h: 12,
-    body: `<path d='M0 0 V12' ${SHADE} stroke-width='1' stroke-opacity='.1'/>` + vStitch(2, 1.5, 10, 9.5),
-  },
-  // Платочная: рубчики-валики через ряд; нижний — в тени, со сдвигом.
-  garter: {
-    w: 16,
-    h: 10,
-    body:
-      `<path d='M0 3.4 Q4 0.4 8 3.4 T16 3.4' ${LIGHT} stroke-width='2.4' stroke-opacity='.48'/>` +
-      `<path d='M-4 8.4 Q0 5.6 4 8.4 T12 8.4 T20 8.4' ${SHADE} stroke-width='2' stroke-opacity='.16'/>`,
-  },
-  // Резинка: столбик лицевых петель и утопленный столбик изнаночных.
-  rib: {
-    w: 16,
-    h: 12,
-    body:
-      `<rect x='8.5' width='7.5' height='12' fill='#000' fill-opacity='.16'/>` +
-      vStitch(1.6, 1.5, 5.8, 9.5, 2, 0.55) +
-      `<path d='M10 4 Q12.2 2.4 14.4 4' ${SHADE} stroke-width='1.6' stroke-opacity='.22'/>` +
-      `<path d='M10 10 Q12.2 8.4 14.4 10' ${SHADE} stroke-width='1.6' stroke-opacity='.22'/>`,
-  },
-  // Рис: лицевая и изнаночная вперемешку, в шахматном порядке.
-  rice: {
-    w: 20,
-    h: 20,
-    body: vStitch(2.5, 2, 6, 6.5, 2, 0.5) + bump(12, 7.5, 6, 0.42) + bump(2, 17.5, 6, 0.42) + vStitch(12.5, 12, 6, 6.5, 2, 0.5),
-  },
-  // Косы: жгут из двух прядей — верхняя с тенью, нижняя разорвана под ней; по бокам изнаночная дорожка.
-  cable: {
-    w: 36,
-    h: 32,
-    body:
-      `<rect width='4' height='32' fill='#000' fill-opacity='.16'/><rect x='32' width='4' height='32' fill='#000' fill-opacity='.16'/>` +
-      `<g ${SHADE} stroke-width='5' stroke-opacity='.18'><path d='M12.5 1 C12.5 9 26.5 9 26.5 17'/><path d='M12.5 17 C12.5 25 26.5 25 26.5 33'/></g>` +
-      `<g ${LIGHT} stroke-width='4.2' stroke-opacity='.55'>` +
-      `<path d='M11 0 C11 8 25 8 25 16'/><path d='M11 16 C11 24 25 24 25 32'/>` +
-      `<path d='M25 0 C25 3 23.4 5 21.4 6.2'/><path d='M14.6 9.8 C12.6 11 11 13 11 16'/>` +
-      `<path d='M25 16 C25 19 23.4 21 21.4 22.2'/><path d='M14.6 25.8 C12.6 27 11 29 11 32'/>` +
-      `</g>`,
-  },
-  // Араны: ромбы двойной «бегущей» петлёй, внутри шишечка, по углам — рис.
-  aran: {
-    w: 36,
-    h: 36,
-    body:
-      `<path d='M18 2 L34 18 L18 34 L2 18 Z' ${SHADE} stroke-width='3.2' stroke-opacity='.16' transform='translate(0 1.4)'/>` +
-      `<path d='M18 1 L35 18 L18 35 L1 18 Z' ${LIGHT} stroke-width='3' stroke-opacity='.5'/>` +
-      `<circle cx='18' cy='18' r='3.6' fill='#fbf6ea' fill-opacity='.55'/>` +
-      `<circle cx='18.8' cy='19' r='3.6' ${SHADE} stroke-width='1.2' stroke-opacity='.16'/>` +
-      bump(-2, 2, 4) + bump(34, 2, 4) + bump(-2, 36, 4) + bump(34, 36, 4) + bump(16, 9, 4, 0.3, 1.8) + bump(16, 30, 4, 0.3, 1.8),
-  },
-  // Соты: переплетённые «ячейки» в шахматном порядке, с тенью снизу.
-  honeycomb: {
-    w: 24,
-    h: 32,
-    body:
-      `<g ${SHADE} stroke-width='2.6' stroke-opacity='.15' transform='translate(0 1.6)'>` +
-      `<path d='M0 8 C5 -1 19 -1 24 8 C19 17 5 17 0 8'/><path d='M-12 24 C-7 15 7 15 12 24 C7 33 -7 33 -12 24'/><path d='M12 24 C17 15 31 15 36 24 C31 33 17 33 12 24'/></g>` +
-      `<g ${LIGHT} stroke-width='2.6' stroke-opacity='.5'>` +
-      `<path d='M0 8 C5 -1 19 -1 24 8 C19 17 5 17 0 8'/><path d='M-12 24 C-7 15 7 15 12 24 C7 33 -7 33 -12 24'/><path d='M12 24 C17 15 31 15 36 24 C31 33 17 33 12 24'/></g>`,
-  },
-}
+/** Порядок — как в наборе: номер фактуры — её индекс здесь. */
+const ORDER: readonly Texture[] = ['stockinette', 'garter', 'rib', 'rice', 'cable', 'doubleCable', 'braid', 'diamonds', 'chain', 'wheat']
 
 export const TEXTURE_NAMES: Record<Texture, string> = {
   stockinette: 'Лицевая гладь',
-  garter: 'Платочная',
-  rib: 'Резинка',
-  rice: 'Рис',
-  cable: 'Косы',
-  aran: 'Араны',
-  honeycomb: 'Соты',
+  garter: 'Платочная вязка',
+  rib: 'Резинка 2×2',
+  rice: 'Жемчужный узор',
+  cable: 'Жгут',
+  doubleCable: 'Двойная коса',
+  braid: 'Коса из трёх прядей',
+  diamonds: 'Ромбы',
+  chain: 'Цепочка',
+  wheat: 'Колос',
 }
 
-/** Размер плитки — для SVG-<pattern>. */
-export function textureTile(t: Texture): { w: number; h: number } {
-  return { w: TILES[t].w, h: TILES[t].h }
+export type Knit = {
+  /** Полотно: фон цвета схемы и петли. */
+  body: string
+  /** Неровный край: контур, внутри которого образец виден (за ним — бумага). */
+  rim: string
+  /** Крап бумаги поверх полотна — рисуется цветом бумаги с прозрачностью .36. */
+  grain: string
 }
 
-/** Разметка плитки — кладётся прямо в SVG-<pattern>. Без data-URL-картинки: Safari рисует её в узоре
- *  асинхронно и порой пусто, а прямую разметку — сразу и чётко на любой плотности экрана. */
-export function textureMarkup(t: Texture): string {
-  return TILES[t].body
+const cache = new Map<string, Knit>()
+
+/** Образец фактуры в цвете схемы. seed — зерно случайности (лёгкий разнобой петель и края). */
+export function knit(texture: Texture, color: string, seed = 97): Knit {
+  // Разметка собирается строкой: цвет попадает в атрибуты — пропускаем только #rrggbb.
+  if (!/^#[0-9a-f]{6}$/i.test(color)) throw new Error('knit: нужен цвет #rrggbb')
+  const key = `${texture}|${color}|${seed}`
+  const hit = cache.get(key)
+  if (hit) return hit
+  const made = draw(ORDER.indexOf(texture), color, seed >>> 0)
+  cache.set(key, made)
+  return made
+}
+
+/** Образец целиком, как его отдаёт набор: полотно, край закрашен бумагой, крап. */
+export function knitSvg(texture: Texture, color: string, seed = 97, paper = '#f1e9d6'): string {
+  const k = knit(texture, color, seed)
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${KNIT_W}" height="${KNIT_H}" viewBox="0 0 ${KNIT_W} ${KNIT_H}" overflow="hidden">` +
+    k.body +
+    `<path fill="${paper}" fill-rule="evenodd" d="M0 0H216V252H0Z${k.rim}Z"/>` +
+    `<path fill="${paper}" opacity=".36" d="${k.grain}"/></svg>`
+  )
+}
+
+function draw(id: number, color: string, seed: number): Knit {
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const f = (x: number) => +x.toFixed(2)
+  const mix = (to: string, t: number) =>
+    '#' +
+    color
+      .slice(1)
+      .match(/../g)!
+      .map((hex, i) =>
+        Math.round(parseInt(hex, 16) * (1 - t) + parseInt(to.slice(i * 2, i * 2 + 2), 16) * t)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  const dark = mix('160813', 0.52)
+  const low = mix('1e0a13', 0.28)
+  let s = `<rect width="216" height="252" fill="${color}"/>`
+
+  /** Петля: изнаночная (p) — тёмный валик, лицевая — светлое «сердечко» с тенью. */
+  function mark(x: number, y: number, p: boolean | number, t = 0.5, w = 1, h = 1, a = 0) {
+    const d = p
+      ? 'M-7 0Q-7 -2.7 -4 -2.7L4 -2.5C8 -2.7 8 2.4 4 2.5L-4 2.8Q-7 2.7 -7 0'
+      : 'M0 7.6C-3.2 6 -9 -4 -7 -7Q-4 -9 .2 1C2 -4 5 -9 7 -7Q9 -4 1.8 7 0 7.6'
+    const ink = p ? mix('190917', 0.38 + 0.12 * rand()) : mix('fff1db', t + 0.11 * rand() - 0.055)
+    s += `<g transform="translate(${f(x + rand() - 0.5)} ${f(y + rand() - 0.5)}) rotate(${f(a + rand() * 9 - 4.5)}) scale(${f(w * (0.95 + 0.08 * rand()))} ${f(h)})">`
+    if (!p) s += `<path fill="${low}" d="${d}" transform="translate(-.6 2) scale(1.15 1.09)"/>`
+    s += `<path fill="${ink}" d="${d}"/></g>`
+  }
+
+  // Фон: гладь, платочная, резинка, жемчужный — своим порядком петель; под косами и узорами — изнаночная.
+  for (let j = 0; j < 14; j++)
+    for (let i = 0; i < 12; i++) {
+      const p = [false, true, i % 4 >= 2, (i + j) % 2][id] ?? true
+      if (id === 1) {
+        for (const k of [-4, 4]) mark(i * 18 + 9, j * 18 + 9 + k, true)
+      } else mark(i * 18 + 9, j * 18 + 9, p, 0.49 + 0.04 * Math.sin(i + j * 0.7), 1, p ? 1 : 0.93)
+    }
+
+  /** Полоса лицевых петель вдоль кривой fn — ромбы, цепочка, колос. */
+  function band(fn: (u: number) => number, y0: number, y1: number, n: number, tone?: number) {
+    const pts: string[] = []
+    const width = n * 6
+    for (const side of [-1, 1])
+      for (let y = y0; y <= y1; y += 2) {
+        const u = side < 0 ? y : y1 + y0 - y
+        pts.push(f(fn(u) + side * width + rand() * 0.65) + ',' + u)
+      }
+    const path = 'M' + pts.join(' ')
+    s += `<path d="${path}Z" fill="${color}"/><path d="${path.replace(' ' + pts[pts.length / 2] + ' ', ' M' + pts[pts.length / 2] + ' ')}" fill="none" stroke="${dark}" stroke-width="3"/>`
+    const rows = Math.round((y1 - y0) / 16)
+    const cols = n === 2 ? 1 : Math.round(n * 0.72)
+    for (let j = 0; j < rows; j++) {
+      const y = y0 + ((j + 0.5) * (y1 - y0)) / rows
+      const m = (fn(y + 1) - fn(y - 1)) / 2
+      for (let i = 0; i < cols; i++)
+        mark(fn(y) - width + ((i + 0.5) * 2 * width) / cols, y, false, tone ?? (m > 0 ? 0.38 : 0.61), Math.min(1.18, width / cols / 8.8), (y1 - y0) / rows / 17, -Math.atan(m) * 52)
+    }
+  }
+
+  /** Прядь косы: контур и обе половинки каждой петли ложатся на одну кривую. */
+  function strand(xAt: (y: number) => number, start: number, end: number, width: number, rows: number, over: boolean, cols: number) {
+    const step = (end - start) / rows
+    function xy(y: number, offset: number) {
+      const slope = (xAt(y + 0.05) - xAt(y - 0.05)) / 0.1
+      const dx = offset / Math.hypot(1, slope)
+      return f(xAt(y) + dx) + ',' + f(y - dx * slope)
+    }
+    const edge = (side: number) => Array.from({ length: rows * 6 + 1 }, (_, i) => xy(start + (step * i) / 6, (side * width) / 2))
+    const l = edge(-1)
+    const r = edge(1)
+    const outline = 'M' + l.join(' ') + 'L' + r.slice().reverse().join(' ') + 'Z'
+    const shade = over ? mix('fff1db', 0.15) : color
+    s += `<path fill="${shade}" d="${outline}"/><path d="M${l.join(' ')}M${r.join(' ')}" fill="none" stroke="${dark}" stroke-width="3.6" stroke-linejoin="round"/>`
+    for (let j = 0; j < rows; j++) {
+      const y = start + (j + 0.5) * step
+      const depth = Math.sin((Math.PI * (j + 0.5)) / rows) ** 2
+      const tone = 0.49 + (over ? 0.16 : -0.28) * depth
+      for (let k = 0; k < cols; k++) {
+        const mid = ((k + 0.5) / cols - 0.5) * width
+        for (const side of [-1, 1]) {
+          const span = ((side * (width - 3)) / cols) * 0.48
+          const p = (a: number, b: number) => xy(y + step * b, mid + a * span)
+          const d =
+            'M' + p(0.03, j === rows - 1 ? 0.5 : 0.64) +
+            'C' + p(0.46, 0.44) + ' ' + p(1.09, -0.09) + ' ' + p(0.93, j === 0 ? -0.5 : -0.62) +
+            'C' + p(0.46, -0.5) + ' ' + p(-0.06, -0.15) + ' ' + p(0.03, j === rows - 1 ? 0.5 : 0.64) + 'Z'
+          s += `<path d="${d}" fill="${mix('fff1db', tone + rand() * 0.07 + (side < 0 ? 0.02 : -0.04))}"/>`
+        }
+      }
+    }
+  }
+
+  /** Жгут из двух прядей: одна проходит поверх другой. */
+  function rope(cx: number, amplitude: number, pitch: number, width: number, rows: number, direction: number) {
+    for (let i = -2; i <= 2; i++) {
+      const center = 126 + i * pitch
+      for (const side of [-1, 1])
+        strand((y) => cx - direction * side * amplitude * Math.sin((Math.PI * (y - center)) / pitch), center - pitch / 2, center + pitch / 2, width, rows, side === 1, 2)
+    }
+  }
+
+  if (id === 4) rope(108, 30, 124, 54, 8, 1)
+  if (id === 5) {
+    rope(56, 21, 96, 34, 7, 1)
+    rope(160, 21, 96, 34, 7, -1)
+  }
+  if (id === 6) {
+    const pitch = 54
+    for (let i = -3; i <= 3; i++) {
+      const center = 126 + i * pitch
+      const sign = i % 2 ? -1 : 1
+      for (const [phase, over] of [
+        [-Math.PI / 2, false],
+        [(5 * Math.PI) / 6, false],
+        [Math.PI / 6, true],
+      ] as const) {
+        strand((y) => 108 + sign * 53 * Math.sin(phase + ((y - center) * Math.PI) / (3 * pitch)), center - pitch / 2, center + pitch / 2, 48, 4, over, 2)
+      }
+    }
+  }
+  if (id === 7) for (const z of [-1, 1]) for (let y = -72; y < 252; y += 72) for (const x of [0, 72, 144, 216]) band((u) => x + z * (36 - (u - y)), y, y + 72, 2)
+  if (id === 8) for (const x of [54, 162]) for (let y = -108; y < 252; y += 108) for (const z of [-1, 1]) band((u) => x + z * 30 * Math.sin(((u - y) * Math.PI) / 108), y, y + 108, 2)
+  if (id === 9) for (const x of [54, 162]) for (let y = -72; y < 252; y += 72) for (const z of [-1, 1]) band((u) => x + z * (10 + (28 * (u - y)) / 72), y, y + 72, 2)
+
+  // Неровный, «рваный» край по периметру.
+  let rim = ''
+  for (let i = 0; i < 4; i++) {
+    const len = i % 2 ? 252 : 216
+    for (let u = 4; u <= len - 4; u += 2) {
+      const v = f(1.3 + rand() * 1.7 + 0.75 * Math.cos(u * 0.32) + Math.max(0, 8 - Math.min(u, len - u)) * 0.65)
+      rim +=
+        (u === 4 && i === 0 ? 'M' : 'L') +
+        [
+          [u, v],
+          [216 - v, u],
+          [216 - u, 252 - v],
+          [v, 252 - u],
+        ][i].join(' ')
+    }
+  }
+  let grain = ''
+  for (let i = 0; i < 340; i++) grain += `M${f(rand() * 216)} ${f(rand() * 252)}l.4 -.6 .6 .3 -.3 .7Z`
+  return { body: s, rim, grain }
 }

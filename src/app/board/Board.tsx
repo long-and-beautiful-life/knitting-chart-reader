@@ -11,7 +11,7 @@ import { YarnBall } from '../work/art/YarnBall.tsx'
 import { type BoardItem, boardItems, projectBoard, shortTitle, stackTag } from './groups.ts'
 import { InstallHint } from '../install/InstallHint.tsx'
 import { Pin } from './Pin.tsx'
-import { swatchLayout } from './swatch.ts'
+import { knitSeed, swatchLayout } from './swatch.ts'
 import { Swatch } from './Swatch.tsx'
 import { boardSummary, swatchTag } from './text.ts'
 import { flightName } from './transition.ts'
@@ -287,7 +287,7 @@ function Stack({ item, knitting, pinRef, ballRef, onOpen }: StackProps) {
           className="stack-sheet"
           style={{ '--off': n - 1 - i, transform: `rotate(${((i === n - 1 ? -2 : 2.5) * flip).toFixed(1)}deg)`, viewTransitionName: flightName(chart.id) } as CSSProperties}
         >
-          <Swatch layout={whole} color={ACCENTS[chart.accent].hex} texture={chart.texture} />
+          <Swatch layout={whole} color={ACCENTS[chart.accent].hex} texture={chart.texture} seed={knitSeed(chart.id)} />
         </span>
       ))}
       <span className="stack-pin">
@@ -337,7 +337,7 @@ function SwatchCard({ chart, project, current, knobRef, ballRef, onOpen }: CardP
       onClick={() => onOpen(chart.id)}
       aria-label={`${title}, ${tag.text}${layout.thread ? ', вяжу сейчас' : ''}`}
     >
-      <Swatch layout={layout} color={ACCENTS[chart.accent].hex} texture={chart.texture} knobRef={layout.thread ? knobRef : undefined} />
+      <Swatch layout={layout} color={ACCENTS[chart.accent].hex} texture={chart.texture} seed={knitSeed(chart.id)} knobRef={layout.thread ? knobRef : undefined} />
       {layout.thread && <Ball chart={chart} ballRef={ballRef} />}
       <span className="swatch-tag" style={{ transform: `rotate(${(-layout.tilt * 1.4).toFixed(2)}deg)` }}>
         {layout.thread && <small className="swatch-now">вяжу сейчас</small>}

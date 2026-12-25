@@ -77,6 +77,17 @@ describe('parseLibrary', () => {
     expect(damaged).toBe(false)
   })
 
+  it('gives charts saved with the old textures their nearest new one, without calling it damage', () => {
+    const old = [
+      { ...BACK, id: 'a', texture: 'aran' },
+      { ...BACK, id: 'b', texture: 'honeycomb' },
+      { ...BACK, id: 'c', texture: 'cable' },
+    ]
+    const { library, damaged } = parseLibrary(JSON.stringify(stored({ charts: old, settings: { ...SETTINGS, lastChartId: 'a' } })))
+    expect(library.charts.map((c) => c.texture)).toEqual(['diamonds', 'chain', 'cable'])
+    expect(damaged).toBe(false)
+  })
+
   it('drops a chart whose project is gone', () => {
     const raw = JSON.stringify(stored({ charts: [{ ...BACK, projectId: 'p-lost' }, SLEEVE] }))
     expect(parseLibrary(raw).library.charts).toEqual([SLEEVE])

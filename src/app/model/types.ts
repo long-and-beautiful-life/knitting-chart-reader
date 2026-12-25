@@ -24,8 +24,8 @@ export type Calibration = {
   step: number
 }
 
-/** Фактура образца на доске: гладь, платочная, резинка, рис, косы, араны, соты. */
-export const TEXTURES = ['stockinette', 'garter', 'rib', 'rice', 'cable', 'aran', 'honeycomb'] as const
+/** Фактура образца на доске: гладь, платочная, резинка 2×2, жемчужный узор, жгут, двойная коса, коса из трёх прядей, ромбы, цепочка, колос. */
+export const TEXTURES = ['stockinette', 'garter', 'rib', 'rice', 'cable', 'doubleCable', 'braid', 'diamonds', 'chain', 'wheat'] as const
 export type Texture = (typeof TEXTURES)[number]
 
 export type ProjectId = string

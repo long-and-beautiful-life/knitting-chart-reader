@@ -2,11 +2,11 @@
 import { progress } from '../model/rows.ts'
 import { type Chart, DONE } from '../model/types.ts'
 
-/** Три размера образца, px: разнобой, как на настоящей доске. */
+/** Три размера образца, px: разнобой, как на настоящей доске. Пропорции — как у рисунка фактуры (216 × 252). */
 const SIZES: [number, number][] = [
-  [232, 250],
-  [190, 176],
-  [150, 150],
+  [216, 252],
+  [180, 210],
+  [150, 175],
 ]
 const MAX_TILT = 2.5
 
@@ -15,6 +15,11 @@ function hash(s: string): number {
   let h = 0x811c9dc5
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193)
   return h >>> 0
+}
+
+/** Зерно случайности рисунка фактуры: у каждой схемы свой лёгкий разнобой петель и края, один и тот же везде. */
+export function knitSeed(chartId: string): number {
+  return hash(chartId + '#knit')
 }
 
 export type SwatchLayout = {

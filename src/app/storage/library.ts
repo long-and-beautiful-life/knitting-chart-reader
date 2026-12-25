@@ -12,6 +12,7 @@ import {
   HIGHLIGHTS,
   type Project,
   type Settings,
+  type Texture,
   TEXTURES,
 } from '../model/types.ts'
 
@@ -39,7 +40,7 @@ export function parseLibrary(raw: string | null): Parsed {
 
   const projects = keep(data.projects, isProject)
   const projectIds = new Set(projects.items.map((p) => p.id))
-  const charts = keep(renameAccents(data.charts), (c): c is Chart => isChart(c) && projectIds.has(c.projectId))
+  const charts = keep(renameLooks(data.charts), (c): c is Chart => isChart(c) && projectIds.has(c.projectId))
   // Запуск открывает последнюю схему — только размеченную.
   const settings = readSettings(data.settings, new Set(charts.items.filter((c) => c.calibration !== null).map((c) => c.id)))
   return {
@@ -52,10 +53,18 @@ export function parseLibrary(raw: string | null): Parsed {
  *  Остальные прежние имена (rust, pine, teal, plum, rose) остались. Версию формата это не меняет. */
 const OLD_ACCENTS: Record<string, AccentId> = { tomato: 'brick', blue: 'denim', charcoal: 'cinnamon' }
 
-/** Схемы, сохранённые до смены палитры, получают новые имена цветов; запись обновится при первом сохранении. */
-function renameAccents(charts: unknown): unknown {
+/** Фактуры прежнего набора, которых больше нет, — их ближайшие в наборе владелицы (ROW-28). */
+const OLD_TEXTURES: Record<string, Texture> = { aran: 'diamonds', honeycomb: 'chain' }
+
+/** Схемы, сохранённые до смены палитры и фактур, получают новые имена; запись обновится при первом сохранении. */
+function renameLooks(charts: unknown): unknown {
   if (!Array.isArray(charts)) return charts
-  return charts.map((c) => (isRecord(c) && typeof c.accent === 'string' && Object.hasOwn(OLD_ACCENTS, c.accent) ? { ...c, accent: OLD_ACCENTS[c.accent] } : c))
+  return charts.map((c) => {
+    if (!isRecord(c)) return c
+    const accent = typeof c.accent === 'string' && Object.hasOwn(OLD_ACCENTS, c.accent) ? OLD_ACCENTS[c.accent] : c.accent
+    const texture = typeof c.texture === 'string' && Object.hasOwn(OLD_TEXTURES, c.texture) ? OLD_TEXTURES[c.texture] : c.texture
+    return accent === c.accent && texture === c.texture ? c : { ...c, accent, texture }
+  })
 }
 
 /** Настройки по полям: неверное поле — значение по умолчанию; последняя схема — только существующая. */
