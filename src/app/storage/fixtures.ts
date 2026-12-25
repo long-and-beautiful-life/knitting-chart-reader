@@ -16,7 +16,7 @@ export const BACK: ReadyChart = {
   id: 'c-back',
   name: 'Спинка',
   projectId: SWEATER.id,
-  accent: 'tomato',
+  accent: 'brick',
   texture: 'cable',
   imageId: 'img-back',
   calibration: MOTIF5,
@@ -24,7 +24,7 @@ export const BACK: ReadyChart = {
   savedAt: '2026-12-23T10:00:00.000Z',
 }
 
-export const SLEEVE: ReadyChart = { ...BACK, id: 'c-sleeve', name: 'Рукав', accent: 'blue', imageId: 'img-sleeve', active: 'done' }
+export const SLEEVE: ReadyChart = { ...BACK, id: 'c-sleeve', name: 'Рукав', accent: 'denim', imageId: 'img-sleeve', active: 'done' }
 
 export const SETTINGS: Settings = { highlight: 'ruler', columnSide: 'left', boardView: 'flat', lastChartId: BACK.id }
 

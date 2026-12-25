@@ -6,7 +6,8 @@ import { accentVars } from '../../style/palette.ts'
 import { ROUGH } from '../../style/PaperDefs.tsx'
 import './sheets.css'
 
-type Props = { label: string; accent: AccentId; wide?: boolean; onClose: () => void; children: ReactNode }
+/** accent — цвет схемы; у листов доски (изделие, резервная копия) его нет — тушь. */
+type Props = { label: string; accent?: AccentId; wide?: boolean; onClose: () => void; children: ReactNode }
 
 export function PaperSheet({ label, accent, wide, onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)

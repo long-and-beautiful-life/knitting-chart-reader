@@ -120,7 +120,7 @@ export function BackupSheet({ library, replace, onRestored, onClose }: Props) {
   const head = step.kind === 'confirm' ? 'Заменить схемы?' : step.kind === 'dropDamaged' ? 'Удалить данные?' : 'Резервная копия'
   return (
     // Пока идёт замена, лист не закрывается: закрытие не отменило бы её.
-    <PaperSheet label={head} accent="charcoal" wide onClose={() => !busy && onClose()}>
+    <PaperSheet label={head} wide onClose={() => !busy && onClose()}>
       <div className="sheet-head" ref={anchor}>
         <b>{head}</b>
         <button type="button" className="sheet-x" disabled={busy} onClick={onClose} aria-label="Закрыть">

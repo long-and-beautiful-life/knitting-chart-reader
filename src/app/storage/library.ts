@@ -2,6 +2,7 @@
 import { normalizeRow } from '../model/rows.ts'
 import {
   ACCENT_IDS,
+  type AccentId,
   BOARD_VIEWS,
   type Calibration,
   type Chart,
@@ -38,13 +39,23 @@ export function parseLibrary(raw: string | null): Parsed {
 
   const projects = keep(data.projects, isProject)
   const projectIds = new Set(projects.items.map((p) => p.id))
-  const charts = keep(data.charts, (c): c is Chart => isChart(c) && projectIds.has(c.projectId))
+  const charts = keep(renameAccents(data.charts), (c): c is Chart => isChart(c) && projectIds.has(c.projectId))
   // Запуск открывает последнюю схему — только размеченную.
   const settings = readSettings(data.settings, new Set(charts.items.filter((c) => c.calibration !== null).map((c) => c.id)))
   return {
     library: { projects: projects.items, charts: charts.items, settings: settings.value },
     damaged: projects.dropped || charts.dropped || settings.dropped,
   }
+}
+
+/** Цвета прежней палитры, которых больше нет, — их ближайшие в «Бабушкином сундуке» (ROW-28).
+ *  Остальные прежние имена (rust, pine, teal, plum, rose) остались. Версию формата это не меняет. */
+const OLD_ACCENTS: Record<string, AccentId> = { tomato: 'brick', blue: 'denim', charcoal: 'cinnamon' }
+
+/** Схемы, сохранённые до смены палитры, получают новые имена цветов; запись обновится при первом сохранении. */
+function renameAccents(charts: unknown): unknown {
+  if (!Array.isArray(charts)) return charts
+  return charts.map((c) => (isRecord(c) && typeof c.accent === 'string' && Object.hasOwn(OLD_ACCENTS, c.accent) ? { ...c, accent: OLD_ACCENTS[c.accent] } : c))
 }
 
 /** Настройки по полям: неверное поле — значение по умолчанию; последняя схема — только существующая. */

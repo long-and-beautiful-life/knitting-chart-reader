@@ -14,22 +14,27 @@ export const MUSTARD_TEXT = '#c08407'
 export const CREAM = '#fbf6ea'
 
 /**
- * Краски восьми акцентов схемы. Горчицы среди них нет: она занята мазком.
+ * Краски двенадцати акцентов схемы — палитра «Бабушкин сундук» (решение владелицы, ROW-28).
+ * Горчицы среди них нет: она занята мазком; цвета, сливающегося с тушью, тоже нет.
  * ball — цвет клубка «Дальше»: кремовая подпись на нём не ниже 4,5:1. Там, где акцента для этого мало,
- * клубок темнее (подмешано 7–14 % туши), а номер, нить и образец остаются цвета hex (решение владелицы, ROW-8).
+ * клубок темнее (подмешано 1–20 % туши), а номер, нить и образец остаются цвета hex.
  */
 export const ACCENTS: Record<AccentId, { name: string; hex: string; ball: string }> = {
-  tomato: { name: 'томат', hex: '#e0392b', ball: '#d23729' },
-  blue: { name: 'синий', hex: '#2f5d9e', ball: '#2f5d9e' },
-  pine: { name: 'хвоя', hex: '#2f6b4f', ball: '#2f6b4f' },
-  rust: { name: 'ржавчина', hex: '#c4622d', ball: '#b0592a' },
-  rose: { name: 'розовый', hex: '#c94f78', ball: '#b94a6f' },
-  plum: { name: 'слива', hex: '#8c3f6e', ball: '#8c3f6e' },
-  teal: { name: 'морская волна', hex: '#2f8c8c', ball: '#2c7c7b' },
-  charcoal: { name: 'уголь', hex: '#3a3836', ball: '#3a3836' },
+  brick: { name: 'кирпич', hex: '#c8452f', ball: '#c6452f' },
+  rust: { name: 'ржавчина', hex: '#b5622e', ball: '#aa5d2c' },
+  cinnamon: { name: 'корица', hex: '#7a4a32', ball: '#7a4a32' },
+  olive: { name: 'олива', hex: '#6f7437', ball: '#6f7437' },
+  moss: { name: 'мох', hex: '#4d6b3c', ball: '#4d6b3c' },
+  pine: { name: 'хвоя', hex: '#2f5f4a', ball: '#2f5f4a' },
+  teal: { name: 'морская волна', hex: '#2e7d7a', ball: '#2e7c79' },
+  denim: { name: 'деним', hex: '#3f6594', ball: '#3f6594' },
+  indigo: { name: 'индиго', hex: '#3c4a80', ball: '#3c4a80' },
+  plum: { name: 'слива', hex: '#7a3f6b', ball: '#7a3f6b' },
+  raspberry: { name: 'малина', hex: '#b23f5e', ball: '#b23f5e' },
+  rose: { name: 'пыльная роза', hex: '#c26f7c', ball: '#a15e67' },
 }
 
-/** Акцент схемы как CSS-переменная --accent для её экрана. */
-export function accentVars(accent: AccentId): CSSProperties {
-  return { '--accent': ACCENTS[accent].hex } as CSSProperties
+/** Акцент схемы как CSS-переменная --accent для её экрана. Без акцента (листы доски) — тушь. */
+export function accentVars(accent?: AccentId): CSSProperties {
+  return { '--accent': accent ? ACCENTS[accent].hex : INK } as CSSProperties
 }

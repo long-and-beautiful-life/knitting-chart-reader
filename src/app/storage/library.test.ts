@@ -65,6 +65,18 @@ describe('parseLibrary', () => {
     })
   })
 
+  it('gives charts saved with the old palette their nearest new colour, without calling it damage', () => {
+    const old = [
+      { ...BACK, id: 'a', accent: 'tomato' },
+      { ...BACK, id: 'b', accent: 'blue' },
+      { ...BACK, id: 'c', accent: 'charcoal' },
+      { ...BACK, id: 'd', accent: 'rose' },
+    ]
+    const { library, damaged } = parseLibrary(JSON.stringify(stored({ charts: old, settings: { ...SETTINGS, lastChartId: 'a' } })))
+    expect(library.charts.map((c) => c.accent)).toEqual(['brick', 'denim', 'cinnamon', 'rose'])
+    expect(damaged).toBe(false)
+  })
+
   it('drops a chart whose project is gone', () => {
     const raw = JSON.stringify(stored({ charts: [{ ...BACK, projectId: 'p-lost' }, SLEEVE] }))
     expect(parseLibrary(raw).library.charts).toEqual([SLEEVE])

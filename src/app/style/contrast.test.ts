@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ACCENT_IDS } from '../model/types.ts'
 import { contrast } from './contrast.ts'
-import { ACCENTS, CREAM } from './palette.ts'
+import { ACCENTS, CREAM, INK, MUSTARD } from './palette.ts'
 
 describe('contrast', () => {
   it('follows the WCAG formula', () => {
@@ -18,15 +18,15 @@ describe('yarn ball label', () => {
   })
 
   it('darkens only the balls that need it (owner decision, ROW-8)', () => {
-    expect(Object.fromEntries(ACCENT_IDS.map((id) => [id, ACCENTS[id].ball]))).toEqual({
-      tomato: '#d23729',
-      blue: '#2f5d9e',
-      pine: '#2f6b4f',
-      rust: '#b0592a',
-      rose: '#b94a6f',
-      plum: '#8c3f6e',
-      teal: '#2c7c7b',
-      charcoal: '#3a3836',
-    })
+    const darker = ACCENT_IDS.filter((id) => ACCENTS[id].ball !== ACCENTS[id].hex)
+    expect(darker).toEqual(['brick', 'rust', 'teal', 'rose'])
+    for (const id of darker) expect(contrast(CREAM, ACCENTS[id].hex)).toBeLessThan(4.52)
+  })
+
+  it('no accent blends into the ink or the mustard band', () => {
+    for (const id of ACCENT_IDS) {
+      expect(contrast(ACCENTS[id].hex, INK)).toBeGreaterThan(2)
+      expect(contrast(ACCENTS[id].hex, MUSTARD)).toBeGreaterThan(1.5)
+    }
   })
 })

@@ -2,7 +2,7 @@
 // Плитка узора: светлые петли и тёмные тени поверх цвета схемы — как плакатный знак вязки.
 import type { Texture } from '../model/types.ts'
 
-/** Светлая петля и тень. Цвет схемы лежит снизу, так что узор работает на любом из восьми цветов. */
+/** Светлая петля и тень. Цвет схемы лежит снизу, так что узор работает на любом из двенадцати цветов. */
 const LIGHT = "stroke='#fbf6ea' fill='none' stroke-linecap='round' stroke-linejoin='round'"
 const SHADE = "stroke='#000' fill='none' stroke-linecap='round' stroke-linejoin='round'"
 

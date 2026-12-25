@@ -89,7 +89,7 @@ export function Gallery() {
         </figure>
         <figure>
           <svg width="230" height="100" viewBox="0 0 230 100" aria-hidden>
-            <text x="4" y="86" fill={ACCENTS.tomato.hex} filter={ROUGH} style={{ fontFamily: 'var(--digits)' }} fontWeight="700" fontSize="118" letterSpacing="-5">
+            <text x="4" y="86" fill={ACCENTS.brick.hex} filter={ROUGH} style={{ fontFamily: 'var(--digits)' }} fontWeight="700" fontSize="118" letterSpacing="-5">
               137
             </text>
           </svg>
@@ -116,7 +116,7 @@ export function Gallery() {
       </div>
 
       <h2>Шрифты</h2>
-      <div className="gallery-type" style={accentVars('tomato')}>
+      <div className="gallery-type" style={accentVars('brick')}>
         <span className="digits gallery-digits">137 · 213</span>
         <span className="caps gallery-mustard">Свитер с косами · Спинка</span>
         <strong>Мои схемы</strong>
@@ -137,7 +137,7 @@ export function Gallery() {
 function Blob({ rough = false }: { rough?: boolean }) {
   return (
     <svg width="120" height="100" viewBox="0 0 120 100" aria-hidden>
-      <rect x="10" y="10" width="100" height="80" rx="6" fill={ACCENTS.blue.hex} filter={rough ? ROUGH : undefined} />
+      <rect x="10" y="10" width="100" height="80" rx="6" fill={ACCENTS.denim.hex} filter={rough ? ROUGH : undefined} />
     </svg>
   )
 }

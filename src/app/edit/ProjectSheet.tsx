@@ -1,7 +1,7 @@
 // Лист «Изделие»: переименовать или удалить вместе со всеми схемами (вторым шагом, с подтверждением).
 import { type FormEvent, useState } from 'react'
 import { useStepFocus } from './useStepFocus.ts'
-import type { AccentId, Project } from '../model/types.ts'
+import type { Project } from '../model/types.ts'
 import { plural } from '../board/text.ts'
 import { checkProjectName, MAX_NAME } from '../upload/form.ts'
 import { PaperSheet } from '../work/sheets/PaperSheet.tsx'
@@ -11,13 +11,12 @@ type Props = {
   project: Project
   projects: readonly Project[]
   charts: number
-  accent: AccentId
   onRename: (name: string) => boolean
   onDelete: () => boolean
   onClose: () => void
 }
 
-export function ProjectSheet({ project, projects, charts, accent, onRename, onDelete, onClose }: Props) {
+export function ProjectSheet({ project, projects, charts, onRename, onDelete, onClose }: Props) {
   const [name, setName] = useState(project.name)
   const [tried, setTried] = useState(false)
   const [confirm, setConfirm] = useState(false)
@@ -36,7 +35,7 @@ export function ProjectSheet({ project, projects, charts, accent, onRename, onDe
 
   const all = `${charts} ${plural(charts, 'схема', 'схемы', 'схем')}`
   return (
-    <PaperSheet label={confirm ? 'Удалить изделие?' : 'Изделие'} accent={accent} wide onClose={onClose}>
+    <PaperSheet label={confirm ? 'Удалить изделие?' : 'Изделие'} wide onClose={onClose}>
       <div className="sheet-head" ref={body}>
         <b>{confirm ? 'Удалить изделие?' : 'Изделие'}</b>
         <button type="button" className="sheet-x" onClick={onClose} aria-label="Закрыть">

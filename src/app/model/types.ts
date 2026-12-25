@@ -5,8 +5,9 @@ export const DONE = 'done'
 /** Активная строка схемы или «готово». */
 export type Active = number | typeof DONE
 
-/** Акцентный цвет схемы: томат, синий, хвоя, ржавчина, розовый, слива, морская волна, уголь. Краски — в style/palette.ts. */
-export const ACCENT_IDS = ['tomato', 'blue', 'pine', 'rust', 'rose', 'plum', 'teal', 'charcoal'] as const
+/** Акцентный цвет схемы — палитра «Бабушкин сундук»: кирпич, ржавчина, корица, олива, мох, хвоя, морская волна,
+ *  деним, индиго, слива, малина, пыльная роза. Краски — в style/palette.ts. */
+export const ACCENT_IDS = ['brick', 'rust', 'cinnamon', 'olive', 'moss', 'pine', 'teal', 'denim', 'indigo', 'plum', 'raspberry', 'rose'] as const
 export type AccentId = (typeof ACCENT_IDS)[number]
 
 /** Привязка рядов к картинке схемы. Напечатанные номера — снизу вверх, через step (режим пар: 1, 3, 5…). */

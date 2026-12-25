@@ -249,8 +249,6 @@ function Screens() {
             project={editing}
             projects={library.projects}
             charts={inside.length}
-            // У изделия своего цвета нет: лист — тушью, как «Резервная копия».
-            accent="charcoal"
             onRename={(name) => libraryStore.renameProject(editing.id, name)}
             onDelete={() => {
               const images = libraryStore.deleteProject(editing.id)
