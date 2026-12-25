@@ -1,0 +1,93 @@
+/* Рабочий экран и схема. Лист схемы (.chart-sheet) — над зерном; у его предков не должно быть
+   transform, opacity, filter, isolation или z-index (см. base.css). */
+.work { position: relative; height: 100%; overflow: hidden; }
+.work button:disabled { opacity: .35; cursor: default; }
+/* Клубок «Готово» без затухания: бледная надпись потеряла бы контраст. */
+.work .work-ball:disabled { opacity: 1; }
+.work-chart { position: relative; min-width: 0; min-height: 0; }
+
+.work-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.work-title { color: var(--mustard-text); line-height: 1.45; padding-top: 4px; }
+.work-menu { font-size: 22px; line-height: 1; width: 44px; height: 44px; margin: -10px -12px 0 0; flex: none; }
+.work-num { display: grid; justify-items: start; text-align: left; }
+.work-lbl { letter-spacing: .2em; }
+.big-number { display: block; overflow: visible; }
+.work-stamp { display: block; animation: work-stamp .2s ease-out; transform-origin: 20% 60%; }
+@keyframes work-stamp { from { transform: scale(1.06); } to { transform: scale(1); } }
+.work-done-word { display: block; font-weight: 700; font-size: 44px; letter-spacing: -.02em; color: var(--accent); }
+.work-note { font-size: 15px; font-weight: 500; margin-top: 6px; min-height: 1.4em; }
+.sheep { display: block; overflow: visible; }
+/* Свитер подрастает коротко и спокойно; при «уменьшении движения» base.css снимает переход. */
+.sheep-sweater { transition: transform .45s cubic-bezier(.2, .7, .3, 1); }
+.sheep-band { transition: opacity .45s ease-out; }
+.work-cap { font-size: 12.5px; font-weight: 500; opacity: .7; margin-top: 2px; }
+.work-acts { display: flex; align-items: flex-end; gap: 14px; }
+.work-back { display: grid; justify-items: center; gap: 4px; }
+.work-back .caps { font-size: 10.5px; letter-spacing: .14em; }
+.work-ball { display: block; border-radius: 50%; }
+.yarn-ball { display: block; overflow: visible; }
+.work-ball:active:not(:disabled) svg, .work-back:active:not(:disabled) svg { transform: scale(.96); }
+/* Нить поверх всего, кроме листов меню; касания не ловит. */
+.work-thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 5; }
+
+/* альбом: схема + колонка; колонка слева — зеркально */
+.work.land { display: flex; }
+.work.land.left { flex-direction: row-reverse; }
+.work.land .work-chart { flex: 1; }
+.work-col {
+  width: clamp(240px, 30vw, 320px); flex: none; display: flex; flex-direction: column;
+  padding: calc(22px + var(--safe-t)) calc(22px + var(--safe-r)) calc(22px + var(--safe-b)) 26px;
+}
+.work.left .work-col { padding-left: calc(22px + var(--safe-l)); padding-right: 26px; }
+.work.land .work-number { margin-top: 22px; }
+.work.land .work-sheep { margin: 18px 0 0 -8px; }
+.work.land .work-acts { margin-top: auto; }
+.work.left .work-acts { flex-direction: row-reverse; justify-content: flex-end; }
+/* телефон боком: колонка шире по доле экрана и плотнее по вертикали */
+.work.compact .work-col {
+  width: clamp(200px, 34vw, 300px);
+  padding-top: calc(12px + var(--safe-t)); padding-bottom: calc(12px + var(--safe-b));
+}
+.work.compact .work-number { margin-top: 8px; }
+.work.compact .work-note { font-size: 13px; margin-top: 2px; }
+
+/* портрет: шапка, номер, схема, клубок */
+.work.port { display: grid; grid-template-rows: auto auto 1fr auto; }
+.work.port .work-head { padding: calc(14px + var(--safe-t)) 18px 0; }
+.work-info { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 4px 18px 12px; }
+.work.port .work-sheep { display: grid; justify-items: end; text-align: right; }
+.work.port .work-note { font-size: 14px; margin-top: 2px; }
+.work.port .work-chart { margin: 0 16px; }
+.work.port .work-acts { justify-content: space-between; align-items: center; padding: 10px 22px calc(14px + var(--safe-b)); }
+
+/* схема */
+/* Лист схемы сам задаёт position (над зерном) — здесь только размер, без своего position. */
+.chart-view { width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+.chart-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.chart-layer img, .chart-svg { position: absolute; inset: 0; display: block; pointer-events: none; overflow: visible; }
+/* Картинка умножается на мазок под ней: значки активного ряда читаются сквозь горчицу. */
+.chart-layer img { mix-blend-mode: multiply; }
+.chart-band { fill: var(--mustard); opacity: .85; }
+.chart-dim { fill: var(--sheet); fill-opacity: .8; }
+.chart-dim-stop.far { stop-color: var(--sheet); stop-opacity: .8; }
+.chart-dim-stop.near { stop-color: var(--sheet); stop-opacity: .35; }
+.chart-thread { stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.chart-missing { position: absolute; inset: 40% 0 auto; text-align: center; font-size: 40px; opacity: .6; }
+.chart-return {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) rotate(-1.5deg);
+  border: 0; padding: 9px 16px 10px; background: #fffaf0; color: var(--ink); border-radius: 3px;
+  font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+  text-decoration-color: var(--accent); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .08);
+}
+
+/* «Деталь готова» */
+.done-screen {
+  height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  text-align: center; padding: calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b));
+}
+.done-screen .sheep { max-width: 80vw; height: auto; }
+.done-title { color: var(--mustard-text); margin-bottom: 8px; }
+.done-screen h1 { margin: 10px 0 0; font-size: 44px; font-weight: 700; letter-spacing: -.02em; color: var(--accent); }
+.done-screen p { margin: 0; font-size: 17px; }
+.done-acts { display: flex; gap: 14px; align-items: center; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+.done-screen h1:focus { outline: none; }

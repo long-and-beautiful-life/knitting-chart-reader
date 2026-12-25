@@ -1,0 +1,71 @@
+/* Основа «шерстяного плаката»: бумага, шрифты, зерно, уменьшение движения. */
+:root {
+  /* Постоянные краски. Те же значения — в palette.ts для SVG; совпадение проверяет palette.test.ts. */
+  --paper: #f4ecdc;
+  --sheet: #fbf6ea;
+  --ink: #1b1815;
+  --mustard: #e9a91f;
+  --mustard-text: #c08407;
+  --cream: #fbf6ea;
+  /* Только системные шрифты. В Futura нет кириллицы: Futura — для цифр, русский текст — Avenir Next. */
+  --sans: 'Avenir Next', Avenir, 'Helvetica Neue', sans-serif;
+  --digits: Futura, 'Avenir Next', sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  /* Слои: зерно лежит над бумагой и обычным содержимым (умножением, не мешает читать);
+     над зерном — только лист схемы. */
+  --z-grain: 1;
+  --z-above-grain: 2;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--sans);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Кнопки экранов и листов — без системного оформления; специфичность нулевая, чтобы классы ниже побеждали. */
+:where(.work, .sheet, .done-screen, .board, .upload) button { border: 0; background: none; padding: 0; color: var(--ink); }
+/* Главное действие — пилюля цвета изделия; второстепенное — подчёркнутая ссылка. */
+.btn-pill {
+  background: var(--accent); color: var(--cream); font-weight: 700; font-size: 16px; letter-spacing: .02em;
+  padding: 13px 22px; min-height: 44px; border-radius: 999px;
+}
+.btn-pill:disabled { opacity: .4; cursor: default; }
+.btn-link {
+  font-weight: 600; font-size: 16px; padding: 12px 6px; min-height: 44px;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+
+/* Зерно: лёгкое, умножением по бумаге, не ловит касания. */
+.grain {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; mix-blend-mode: multiply; opacity: .55; z-index: var(--z-grain);
+}
+/* Лист схемы: светлее бумаги и без зерна. Работает, только если ни один предок не создаёт свой
+   контекст наложения (transform, opacity, filter, isolation, z-index) — иначе лист окажется под зерном. */
+.chart-sheet { position: relative; z-index: var(--z-above-grain); background: var(--sheet); }
+
+.digits { font-family: var(--digits); }
+.caps { font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+
+/* «Уменьшение движения»: всё меняется мгновенно, включая inline-переходы. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+.shell-screen {
+  height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+}
+.shell-actions { display: flex; gap: 16px; }
+
+.save-error {
+  position: fixed; z-index: 30; top: calc(10px + var(--safe-t)); left: 50%; margin: 0; max-width: calc(100% - 32px);
+  transform: translateX(-50%) rotate(-1deg);
+  background: var(--mustard); color: var(--ink); padding: 10px 16px; border-radius: 3px; font-weight: 700; font-size: 14px;
+}

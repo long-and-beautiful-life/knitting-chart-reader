@@ -1,0 +1,8 @@
+/* Лист «Резервная копия». */
+.backup { display: grid; gap: 10px; }
+.backup p { margin: 0; font-size: 15px; line-height: 1.45; }
+.backup .edit-acts { margin-top: 10px; }
+.backup-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.backup-damaged { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(0, 0, 0, .2); display: grid; gap: 6px; }
+.backup-damaged p { font-size: 13.5px; }
+.backup-damaged .edit-acts { margin-top: 0; justify-content: flex-start; }

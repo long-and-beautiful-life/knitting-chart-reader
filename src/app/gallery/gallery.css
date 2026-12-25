@@ -1,0 +1,15 @@
+.gallery { height: 100%; overflow: auto; padding: calc(28px + var(--safe-t)) 32px calc(60px + var(--safe-b)); }
+.gallery h1 { margin: 0; color: var(--mustard-text); }
+.gallery h2 { margin: 30px 0 12px; font-size: 17px; font-weight: 700; }
+.gallery-row { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-end; }
+.gallery figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+.gallery figure svg { overflow: visible; }
+.gallery figcaption { display: grid; justify-items: center; font-size: 13px; font-weight: 500; }
+.gallery figcaption small { font-size: 11px; opacity: .6; }
+.gallery-patch { width: 220px; height: 130px; }
+.gallery-type { display: grid; gap: 10px; justify-items: start; font-size: 16px; }
+.gallery-type strong { font-size: 28px; letter-spacing: -.01em; }
+.gallery-digits { font-size: 64px; font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--accent); }
+.gallery-mustard { color: var(--mustard-text); }
+.gallery-sway { width: 60px; height: 60px; border-radius: 50%; background: var(--mustard); animation: gallery-sway 1.6s ease-in-out infinite alternate; }
+@keyframes gallery-sway { from { transform: translateX(-24px); } to { transform: translateX(24px); } }

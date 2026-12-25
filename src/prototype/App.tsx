@@ -1,14 +1,14 @@
 // PROTOTYPE — рабочий экран «шерстяной плакат». ?layout=A (портрет) | B (альбом) — принудительно; ?gallery — примитивы.
 import { useState, useSyncExternalStore } from 'react'
-import { ArtDefs, Grain } from './prototype/art'
-import { Board } from './prototype/Board'
-import { Gallery } from './prototype/Gallery'
-import { DONE } from './prototype/chart'
-import { JumpDialog, useKeys, useWakeLock } from './prototype/shared'
-import { DoneScreen, Menu } from './prototype/Sheets'
-import { useKnit } from './prototype/store'
-import { WorkScreen } from './prototype/WorkScreen'
-import './prototype/wool.css'
+import { ArtDefs, Grain } from './art'
+import { Board } from './Board'
+import { Gallery } from './Gallery'
+import { DONE } from './chart'
+import { JumpDialog, useKeys, useWakeLock } from './shared'
+import { DoneScreen, Menu } from './Sheets'
+import { useKnit } from './store'
+import { WorkScreen } from './WorkScreen'
+import './wool.css'
 
 const mq = window.matchMedia('(orientation: landscape)')
 const subscribe = (f: () => void) => {
