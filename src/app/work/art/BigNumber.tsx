@@ -16,7 +16,7 @@ export function BigNumber({ value, color, height }: { value: string; color: stri
     svg.current!.setAttribute('width', String((w / H) * height))
   }, [value, height])
   return (
-    <svg ref={svg} height={height} viewBox={`0 0 ${value.length * 62} ${H}`} className="big-number" aria-hidden>
+    <svg ref={svg} height={height} viewBox={`0 0 ${value.length * 62} ${H}`} className="big-number" preserveAspectRatio="xMinYMid meet" aria-hidden>
       <text
         ref={text}
         x="2"

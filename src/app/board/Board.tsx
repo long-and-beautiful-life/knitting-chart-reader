@@ -4,7 +4,7 @@ import { type CSSProperties, type Ref, useLayoutEffect, useRef, useState } from 
 import { type BoardView, type Chart, DONE, type Project } from '../model/types.ts'
 import type { Library } from '../storage/library.ts'
 import { ACCENTS, accentVars, INK } from '../style/palette.ts'
-import { ROUGH_THIN } from '../style/PaperDefs.tsx'
+import { ROUGH, ROUGH_THIN } from '../style/PaperDefs.tsx'
 import { chartTitle } from '../work/labels.ts'
 import { BigNumber } from '../work/art/BigNumber.tsx'
 import { YarnBall } from '../work/art/YarnBall.tsx'
@@ -46,6 +46,7 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
   // «Вяжу сейчас»: текущая и неготовая — только тогда подпись на бирке, клубок и нить.
   const knitting = current && current.active !== DONE ? current : undefined
   const root = useRef<HTMLElement>(null)
+  const slot = useRef<HTMLDivElement>(null)
   const ball = useRef<HTMLSpanElement>(null)
   const knob = useRef<SVGCircleElement>(null)
   const [ends, setEnds] = useState<{ from: Point; to: Point; height: number } | null>(null)
@@ -66,6 +67,32 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
     return () => el.removeEventListener('scroll', remember)
     // Только при монтировании: доска перемонтируется ключом при каждой смене.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Липкая шапка: при прокрутке сжимается в бумажную полосу. Место под полную шапку (slot) держим постоянным —
+  // иначе сжатие сдвигало бы образцы под пальцем. Высоту и признак ставим прямо в DOM: React этих атрибутов не знает.
+  useLayoutEffect(() => {
+    const el = root.current!
+    const s = slot.current!
+    const head = s.firstElementChild as HTMLElement
+    const onScroll = () => s.toggleAttribute('data-stuck', el.scrollTop > 10)
+    // Полную высоту меряем в развёрнутом виде и без переходов (при повороте и смене ширины — заново).
+    const remeasure = () => {
+      s.classList.add('measuring')
+      s.removeAttribute('data-stuck')
+      s.style.height = ''
+      s.style.height = `${head.offsetHeight}px`
+      onScroll()
+      void head.offsetHeight
+      s.classList.remove('measuring')
+    }
+    const ro = new ResizeObserver(remeasure)
+    ro.observe(el)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      ro.disconnect()
+      el.removeEventListener('scroll', onScroll)
+    }
   }, [])
 
   // Концы нити — в координатах содержимого доски (слой нити прокручивается вместе с ней).
@@ -104,7 +131,14 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
   return (
     <main ref={root} className="board" aria-label={inProject?.project.name ?? 'Мои схемы'}>
       {flightOrder && <style>{flightOrder}</style>}
+      <div ref={slot} className="board-head-slot">
       <header className="board-head">
+        {/* Бумажная полоса с рваным нижним краем — видна, только когда шапка прилипла. */}
+        <div className="board-head-paper" aria-hidden>
+          <svg preserveAspectRatio="none">
+            <rect width="100%" height="100%" fill={STRIP} filter={ROUGH} />
+          </svg>
+        </div>
         {inProject ? (
           <div className="board-title">
             <div className="head-links">
@@ -150,7 +184,14 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
           </div>
         </div>
       </header>
+      </div>
 
+      {/* Нить — раньше образцов в разметке: лежит под ними, а всё вместе — под шапкой. */}
+      {ends && (
+        <svg className="board-thread" style={{ height: ends.height }} aria-hidden>
+          <path d={threadPath(ends.from, ends.to, toStack)} fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" filter={ROUGH_THIN} />
+        </svg>
+      )}
       <div className="board-grid">
         {items.map((item) =>
           item.kind === 'stack' ? (
@@ -189,14 +230,12 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
       </div>
 
       <InstallHint />
-      {ends && (
-        <svg className="board-thread" style={{ height: ends.height }} aria-hidden>
-          <path d={threadPath(ends.from, ends.to, toStack)} fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" filter={ROUGH_THIN} />
-        </svg>
-      )}
     </main>
   )
 }
+
+/** Полоса прилипшей шапки: чуть светлее бумаги, как бирки. */
+const STRIP = '#f9f2e4'
 
 const VIEWS: { key: BoardView; label: string }[] = [
   { key: 'byProject', label: 'По изделиям' },
