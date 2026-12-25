@@ -9,6 +9,9 @@ import { DoneScreen } from './work/DoneScreen.tsx'
 import { chartTitle } from './work/labels.ts'
 import { JumpDialog } from './work/sheets/JumpDialog.tsx'
 import { Menu } from './work/sheets/Menu.tsx'
+import { useKeys } from './work/useKeys.ts'
+import { useWakeLock } from './work/useWakeLock.ts'
+import { wakeText } from './work/wakeLock.ts'
 import { WorkScreen } from './work/WorkScreen.tsx'
 
 // Страница сверки стиля, в основной бандл не входит.
@@ -37,6 +40,10 @@ function Screens() {
   const [sheet, setSheet] = useState<'menu' | 'jump' | null>(null)
   const current = library.charts.find((c) => c.id === library.settings.lastChartId)
   const project = current && library.projects.find((p) => p.id === current.projectId)
+  const working = view === 'work' && current !== undefined
+  // Клавиши — только на рабочем экране без листов и не в «готово»; экран не гаснет, пока открыта схема.
+  useKeys(working && current.active !== DONE && sheet === null, libraryStore.forward, libraryStore.back)
+  const wake = useWakeLock(working)
   const toBoard = () => {
     setSheet(null)
     setView('board')
@@ -66,6 +73,7 @@ function Screens() {
             columnSide={library.settings.columnSide}
             savedAt={savedAt}
             saveError={saveError}
+            wake={wakeText(wake)}
             onHighlight={libraryStore.setHighlight}
             onColumnSide={libraryStore.setColumnSide}
             onJump={() => setSheet('jump')}
