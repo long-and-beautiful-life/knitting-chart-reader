@@ -92,3 +92,4 @@
 /* Длинное «Изделие · Схема» на телефоне ужимается, а не уходит за край. */
 .upload-head h1 { max-width: 100%; }
 .upload-head .big-number { display: block; max-width: 100%; height: auto; }
+.calibrate-wait { padding-top: 24px; }
