@@ -1,6 +1,6 @@
 // Что лежит на доске: по изделиям — стопки (2+ схемы) и одиночные образцы; плоско — каждая схема отдельно.
 import type { BoardView, Chart, ChartId, Project } from '../model/types.ts'
-import { plural } from './text.ts'
+import { boardSummary, plural } from './text.ts'
 
 export type BoardItem =
   | { kind: 'swatch'; chart: Chart }
@@ -29,4 +29,21 @@ export function boardItems(charts: readonly Chart[], projects: readonly Project[
 /** Бирка стопки: только имя изделия и число схем. */
 export function stackTag(project: Project, count: number): { title: string; text: string } {
   return { title: project.name, text: `${count} ${plural(count, 'схема', 'схемы', 'схем')}` }
+}
+
+/** Доска изделия: его схемы в порядке доски и сводка; изделия нет — null. */
+export function projectBoard(
+  charts: readonly Chart[],
+  projects: readonly Project[],
+  projectId: string,
+): { project: Project; charts: Chart[]; summary: string } | null {
+  const project = projects.find((p) => p.id === projectId)
+  if (!project) return null
+  const own = charts.filter((c) => c.projectId === projectId)
+  return { project, charts: own, summary: boardSummary(own) }
+}
+
+/** Бирка на доске изделия — без имени изделия, оно уже в заголовке. */
+export function shortTitle(chart: Chart): string {
+  return chart.name
 }

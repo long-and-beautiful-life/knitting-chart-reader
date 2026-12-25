@@ -1,7 +1,7 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Board } from './board/Board.tsx'
 import { DONE } from './model/types.ts'
-import { startView, type View } from './navigation.ts'
+import { type NavAction, navigate, startView, type View } from './navigation.ts'
 import { SaveError } from './SaveError.tsx'
 import { libraryStore, useLibrary } from './storage/useLibrary.ts'
 import { Grain, PaperDefs } from './style/PaperDefs.tsx'
@@ -40,19 +40,25 @@ function Screens() {
   const [sheet, setSheet] = useState<'menu' | 'jump' | null>(null)
   const current = library.charts.find((c) => c.id === library.settings.lastChartId)
   const project = current && library.projects.find((p) => p.id === current.projectId)
-  const working = view === 'work' && current !== undefined
+  const go = (action: NavAction) => setView((v) => navigate(v, action))
+  // Откуда вернулись на главную доску — туда ставим фокус; где была прокрутка главной доски — туда и вернёмся.
+  const [returnTo, setReturnTo] = useState<string | null>(null)
+  const mainScroll = useRef(0)
+  // Изделие пропало (удалили) — доска изделия превращается в главную.
+  const boardProject = view.screen === 'project' && library.projects.some((p) => p.id === view.projectId) ? view.projectId : undefined
+  const working = view.screen === 'work' && current !== undefined
   // Клавиши — только на рабочем экране без листов и не в «готово»; экран не гаснет, пока открыта схема.
   useKeys(working && current.active !== DONE && sheet === null, libraryStore.forward, libraryStore.back)
   const wake = useWakeLock(working)
   const toBoard = () => {
     setSheet(null)
-    setView('board')
+    go({ type: 'myCharts' })
   }
 
   let screen
-  if (view === 'work' && current && current.active === DONE) {
+  if (view.screen === 'work' && current && current.active === DONE) {
     screen = <DoneScreen chart={current} project={project} onBack={libraryStore.back} onBoard={toBoard} />
-  } else if (view === 'work' && current) {
+  } else if (view.screen === 'work' && current) {
     screen = (
       <>
         <WorkScreen
@@ -95,11 +101,23 @@ function Screens() {
   } else {
     screen = (
       <Board
+        key={boardProject ?? 'main'}
         library={library}
+        projectId={boardProject}
+        returnTo={returnTo}
+        mainScroll={mainScroll}
         onView={libraryStore.setBoardView}
+        onOpenProject={(projectId) => {
+          setReturnTo(null)
+          go({ type: 'openProject', projectId })
+        }}
+        onUp={() => {
+          setReturnTo(boardProject ?? null)
+          go({ type: 'up' })
+        }}
         onOpen={(id) => {
           libraryStore.open(id)
-          setView('work')
+          go({ type: 'openChart' })
         }}
       />
     )

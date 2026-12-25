@@ -7,6 +7,8 @@
 .board-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .board-head h1 { margin: 0; }
 .board-side { display: grid; justify-items: end; gap: 8px; }
+.board-title { display: grid; justify-items: start; gap: 2px; }
+.board-up { min-height: 44px; font-size: 11px; color: var(--mustard-text); }
 .board-sum { color: var(--mustard-text); }
 .board-toggle { display: flex; gap: 14px; font-size: 14px; font-weight: 500; }
 .board-toggle button { min-height: 44px; padding: 0 2px; }
@@ -28,11 +30,11 @@
 .swatch-tag b { font-size: 13.5px; }
 .swatch-tag i { font-style: normal; opacity: .75; }
 .swatch-tag em { font-style: normal; font-weight: 700; color: var(--accent); }
-.swatch:focus-visible { outline: 2px solid var(--mustard); outline-offset: 6px; }
+.swatch:focus-visible, .stack:focus-visible { outline: 2px solid var(--mustard); outline-offset: 6px; }
 
 /* стопка: образцы лежат друг на друге со сдвигом, сверху булавка; бирка — имя изделия */
 .stack {
-  --k: 1; position: relative; margin-bottom: 26px;
+  --k: 1; position: relative; display: block; margin-bottom: 26px;
   width: calc((var(--w) + var(--step) * (var(--n) - 1)) * var(--k) * 1px);
   height: calc((var(--h) + var(--step) * (var(--n) - 1)) * var(--k) * 1px);
 }

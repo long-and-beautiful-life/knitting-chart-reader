@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Chart, Project } from '../model/types.ts'
 import { BACK } from '../storage/fixtures.ts'
-import { boardItems, stackTag } from './groups.ts'
+import { boardItems, projectBoard, shortTitle, stackTag } from './groups.ts'
 
 const P = (id: string, name: string): Project => ({ id, name })
 const C = (id: string, projectId: string, name = id): Chart => ({ ...BACK, id, projectId, name })
@@ -47,5 +47,20 @@ describe('stackTag', () => {
   it('имя изделия и число схем', () => {
     expect(stackTag(projects[0], 2)).toEqual({ title: 'Свитер с косами', text: '2 схемы' })
     expect(stackTag(projects[1], 5)).toEqual({ title: 'Подушка «Домик»', text: '5 схем' })
+  })
+})
+
+describe('projectBoard', () => {
+  it('только схемы изделия, в порядке доски, с короткими бирками и своей сводкой', () => {
+    const done = charts.map((c) => (c.id === 'sleeve' ? { ...c, active: 'done' as const } : c))
+    const board = projectBoard(done, projects, 'sweater')
+    expect(board?.project.name).toBe('Свитер с косами')
+    expect(board?.charts.map((c) => c.id)).toEqual(['back', 'sleeve'])
+    expect(board?.summary).toBe('2 схемы · 1 готова')
+    expect(board?.charts.map(shortTitle)).toEqual(['Спинка', 'Рукав'])
+  })
+
+  it('исчезнувшее изделие — нет доски (вернёмся на главную)', () => {
+    expect(projectBoard(charts, projects, 'nope')).toBeNull()
   })
 })
