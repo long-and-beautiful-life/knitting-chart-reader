@@ -7,10 +7,14 @@
 .work-chart { position: relative; min-width: 0; min-height: 0; }
 
 .work-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.work-title { color: var(--mustard-text); line-height: 1.45; padding-top: 4px; }
+.work-head-main { display: grid; justify-items: start; min-width: 0; }
+/* «← Мои схемы» — как на доске изделия и в разметке; зона касания 44 px, но строка заголовка остаётся рядом. */
+.work-up { min-height: 44px; margin: -12px 0 -8px; font-size: 11px; color: var(--mustard-text); }
+.work-title { line-height: 1.45; opacity: .7; }
 .work-menu { font-size: 22px; line-height: 1; width: 44px; height: 44px; margin: -10px -12px 0 0; flex: none; }
 .work-num { display: grid; justify-items: start; text-align: left; }
-.work-lbl { letter-spacing: .2em; }
+/* Отступ: верх цифры с неровным краем выходит за свою рамку и иначе врезается в подпись. */
+.work-lbl { letter-spacing: .2em; margin-bottom: 7px; }
 .big-number { display: block; overflow: visible; }
 .work-stamp { display: block; animation: work-stamp .2s ease-out; transform-origin: 20% 60%; }
 @keyframes work-stamp { from { transform: scale(1.06); } to { transform: scale(1); } }
@@ -68,9 +72,9 @@
 /* Картинка умножается на мазок под ней: значки активного ряда читаются сквозь горчицу. */
 .chart-layer img { mix-blend-mode: multiply; }
 .chart-band { fill: var(--mustard); opacity: .85; }
-.chart-dim { fill: var(--sheet); fill-opacity: .8; }
-.chart-dim-stop.far { stop-color: var(--sheet); stop-opacity: .8; }
-.chart-dim-stop.near { stop-color: var(--sheet); stop-opacity: .35; }
+.chart-dim { fill: var(--sheet); fill-opacity: .6; }
+.chart-dim-stop.far { stop-color: var(--sheet); stop-opacity: .6; }
+.chart-dim-stop.near { stop-color: var(--sheet); stop-opacity: .2; }
 .chart-thread { stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-missing { position: absolute; inset: 40% 0 auto; text-align: center; font-size: 40px; opacity: .6; }
 .chart-return {

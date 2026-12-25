@@ -33,7 +33,8 @@
   font: 600 24px/1.2 var(--sans); color: var(--ink); width: 100%; padding: 6px 2px;
   background: transparent; border: 0; border-bottom: 2.5px solid var(--ink); border-radius: 0; outline: none; -webkit-user-select: text; user-select: text;
 }
-.upload-input::placeholder { color: rgb(27 24 21 / .3); }
+/* Подсказка — тонкая и курсивом: не выглядит как уже введённое название. */
+.upload-input::placeholder { color: rgb(27 24 21 / .34); font-weight: 400; font-style: italic; }
 .upload-input:focus-visible { border-bottom-color: var(--mustard); }
 .upload-input[aria-invalid] { border-bottom-color: #c0392b; }
 .upload-hint, .upload-error, .upload-text { margin: 0; font-size: 13.5px; line-height: 1.45; }

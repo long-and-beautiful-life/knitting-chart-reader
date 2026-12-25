@@ -154,6 +154,7 @@ function Screens() {
           onBack={libraryStore.back}
           onJump={() => setSheet('jump')}
           onMenu={() => setSheet('menu')}
+          onBoard={toBoard}
         />
         {sheet === 'menu' && (
           <Menu
@@ -248,7 +249,8 @@ function Screens() {
             project={editing}
             projects={library.projects}
             charts={inside.length}
-            accent={inside.at(-1)?.accent ?? 'charcoal'}
+            // У изделия своего цвета нет: лист — тушью, как «Резервная копия».
+            accent="charcoal"
             onRename={(name) => libraryStore.renameProject(editing.id, name)}
             onDelete={() => {
               const images = libraryStore.deleteProject(editing.id)

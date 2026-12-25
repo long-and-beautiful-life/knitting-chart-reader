@@ -19,6 +19,12 @@ describe('swatchLayout', () => {
     expect(swatchLayout(BACK, false).w).toBe(swatchLayout({ ...BACK, active: 1 }, false).w)
   })
 
+  it('неразмеченная — всегда наименьший образец: пустая рамка не спорит с вязаными', () => {
+    const sizes = new Set(ids.map((id) => swatchLayout({ ...FRONT, id }, false).w))
+    expect([...sizes]).toEqual([150])
+    expect(Math.min(...ids.map((id) => swatchLayout({ ...BACK, id }, false).w))).toBe(150)
+  })
+
   it('вязаная часть растёт снизу на долю провязанного', () => {
     const at137 = swatchLayout(BACK, false)
     expect(at137.knitH).toBeCloseTo((at137.h * 68) / 107)

@@ -33,7 +33,7 @@ export function ProjectPicker({ projects, value, error, onChange }: Props) {
           value={newName}
           maxLength={MAX_NAME + 10}
           autoComplete="off"
-          placeholder="Свитер с косами"
+          placeholder="например, Свитер с косами"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-proj-msg` : undefined}
           onChange={(e) => onChange({ kind: 'new', name: e.target.value })}

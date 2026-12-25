@@ -129,7 +129,7 @@ export function NewChartScreen({ projects, charts, projectId, onBack, onSave }: 
             value={name}
             maxLength={MAX_NAME + 10}
             autoComplete="off"
-            placeholder="Спинка"
+            placeholder="например, Спинка"
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={`${id}-name-msg`}
             onChange={(e) => setName(e.target.value)}

@@ -1,7 +1,7 @@
 // Доска «Мои схемы»: по изделиям (стопки под булавкой и одиночные образцы) или плоско — каждая схема образцом с биркой.
-// Нить тянется от клубка в углу к спице текущей схемы или к булавке её стопки.
+// Клубок лежит у нижнего левого угла текущей схемы (или её стопки), короткая нить идёт от него к спице или булавке.
 import { type CSSProperties, type Ref, useLayoutEffect, useRef, useState } from 'react'
-import { type BoardView, type Chart, DONE } from '../model/types.ts'
+import { type BoardView, type Chart, DONE, type Project } from '../model/types.ts'
 import type { Library } from '../storage/library.ts'
 import { ACCENTS, accentVars, INK } from '../style/palette.ts'
 import { ROUGH_THIN } from '../style/PaperDefs.tsx'
@@ -43,12 +43,10 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
   // Изделие пропало (удалили) — показываем главную доску.
   const inProject = projectId === undefined ? null : projectBoard(charts, projects, projectId)
   const current = charts.find((c) => c.id === settings.lastChartId)
-  // «Вяжу сейчас»: текущая и неготовая — только тогда подпись, клубок в углу и нить.
+  // «Вяжу сейчас»: текущая и неготовая — только тогда подпись на бирке, клубок и нить.
   const knitting = current && current.active !== DONE ? current : undefined
-  // Клубок в углу — только там, куда от него тянется нить: на доске чужого изделия его нет.
-  const ballShown = knitting !== undefined && (!inProject || knitting.projectId === inProject.project.id)
   const root = useRef<HTMLElement>(null)
-  const ball = useRef<HTMLDivElement>(null)
+  const ball = useRef<HTMLSpanElement>(null)
   const knob = useRef<SVGCircleElement>(null)
   const [ends, setEnds] = useState<{ from: Point; to: Point; height: number } | null>(null)
 
@@ -80,7 +78,7 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
       const b = ball.current.getBoundingClientRect()
       const k = knob.current.getBoundingClientRect()
       setEnds({
-        from: { x: b.left - r.left + b.width / 2, y: b.top - r.top + 4 + el.scrollTop },
+        from: { x: b.left - r.left + b.width / 2, y: b.top - r.top + 3 + el.scrollTop },
         to: { x: k.left - r.left + k.width / 2, y: k.top - r.top + k.height / 2 + el.scrollTop },
         height: el.scrollHeight,
       })
@@ -127,50 +125,69 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
           </h1>
         )}
         <div className="board-side">
-          <span className="caps board-sum">{inProject ? inProject.summary : boardSummary(charts)}</span>
-          {!inProject && (
-            <div className="board-toggle" role="group" aria-label="Вид доски">
-              {VIEWS.map((v) => (
-                <button key={v.key} type="button" className={settings.boardView === v.key ? 'on' : ''} aria-pressed={settings.boardView === v.key} onClick={() => onView(v.key)}>
-                  {v.label}
-                </button>
-              ))}
-            </div>
-          )}
-          {!inProject && (
-            <button type="button" className="caps board-up board-backup" onClick={onBackup}>
-              Резервная копия
+          <div className="board-tools">
+            {!inProject && (
+              <div className="board-toggle" role="group" aria-label="Вид доски">
+                {VIEWS.map((v) => (
+                  <button key={v.key} type="button" className={settings.boardView === v.key ? 'on' : ''} aria-pressed={settings.boardView === v.key} onClick={() => onView(v.key)}>
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {/* Постоянная кнопка: новая схема — всегда с доски, где бы ни стояла прокрутка. */}
+            <button type="button" className="btn-pill board-add" onClick={onNew}>
+              + Новая схема
             </button>
-          )}
+          </div>
+          <div className="board-meta">
+            {items.length > 0 && <span className="caps board-sum">{inProject ? inProject.summary : boardSummary(charts)}</span>}
+            {!inProject && (
+              <button type="button" className="caps board-up board-backup" onClick={onBackup}>
+                Резервная копия
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       <div className="board-grid">
         {items.map((item) =>
           item.kind === 'stack' ? (
-            <Stack key={`p:${item.project.id}`} item={item} knitting={item.current && knitting !== undefined} pinRef={knob} onOpen={onOpenProject} />
+            <Stack
+              key={`p:${item.project.id}`}
+              item={item}
+              knitting={item.current ? knitting : undefined}
+              pinRef={knob}
+              ballRef={ball}
+              onOpen={onOpenProject}
+            />
           ) : (
             <SwatchCard
               key={`c:${item.chart.id}`}
               chart={item.chart}
-              title={inProject ? shortTitle(item.chart) : chartTitle(item.chart, projects.find((p) => p.id === item.chart.projectId))}
+              // На главной доске имя изделия — отдельной мелкой строкой бирки: длинное «Изделие · Схема» в бирку не влезает.
+              project={inProject ? undefined : projects.find((p) => p.id === item.chart.projectId)}
               current={item.chart.id === current?.id}
               knobRef={knob}
+              ballRef={ball}
               onOpen={onOpen}
             />
           ),
         )}
-        <button type="button" className="board-new" onClick={onNew}>
-          <span aria-hidden>+</span>
-          Новая схема
-        </button>
+        {/* Пустая доска: приглашение и плитка. Когда схемы есть, новая заводится кнопкой в шапке. */}
+        {items.length === 0 && (
+          <div className="board-empty">
+            <p>{inProject ? 'В этом изделии пока нет схем.' : 'Здесь будут висеть ваши схемы — вязаными образцами.'}</p>
+            <button type="button" className="board-new" onClick={onNew}>
+              <span aria-hidden>+</span>
+              {inProject ? 'Новая схема' : 'Добавить первую'}
+            </button>
+            <p className="board-empty-hint">Нужна картинка схемы — PNG или JPEG. Строки приложение найдёт само.</p>
+          </div>
+        )}
       </div>
 
-      {ballShown && knitting && (
-        <div ref={ball} className="board-ball" aria-hidden>
-          <YarnBall color={ACCENTS[knitting.accent].ball} size={60} />
-        </div>
-      )}
       <InstallHint />
       {ends && (
         <svg className="board-thread" style={{ height: ends.height }} aria-hidden>
@@ -189,10 +206,26 @@ const VIEWS: { key: BoardView; label: string }[] = [
 /** Сдвиг каждого следующего образца в стопке, px. */
 const STACK_STEP = 9
 
-type StackProps = { item: Extract<BoardItem, { kind: 'stack' }>; knitting: boolean; pinRef: Ref<SVGCircleElement>; onOpen: (projectId: string) => void }
+type StackProps = {
+  item: Extract<BoardItem, { kind: 'stack' }>
+  /** Текущая неготовая схема, если она в этой стопке. */
+  knitting?: Chart
+  pinRef: Ref<SVGCircleElement>
+  ballRef: Ref<HTMLSpanElement>
+  onOpen: (projectId: string) => void
+}
+
+/** Клубок у нижнего левого угла текущего образца: от него идёт нить. */
+function Ball({ chart, ballRef }: { chart: Chart; ballRef: Ref<HTMLSpanElement> }) {
+  return (
+    <span ref={ballRef} className="board-ball" aria-hidden>
+      <YarnBall color={ACCENTS[chart.accent].ball} size={46} />
+    </span>
+  )
+}
 
 /** Стопка схем одного изделия под булавкой. Образцы целые, текущая сверху. Касание — доска изделия. */
-function Stack({ item, knitting, pinRef, onOpen }: StackProps) {
+function Stack({ item, knitting, pinRef, ballRef, onOpen }: StackProps) {
   const top = item.charts.at(-1)!
   const base = swatchLayout(top, false)
   const whole = { ...base, knitH: base.h, done: true, needle: false, thread: false }
@@ -209,11 +242,6 @@ function Stack({ item, knitting, pinRef, onOpen }: StackProps) {
       // Размеры — числами в CSS-переменных: на телефоне стопка ужимается целиком (--k в board.css).
       style={{ ...accentVars(top.accent), '--w': base.w, '--h': base.h, '--n': n, '--step': STACK_STEP } as CSSProperties}
     >
-      {knitting && (
-        <span className="caps swatch-now" aria-hidden>
-          вяжу сейчас
-        </span>
-      )}
       {item.charts.map((chart, i) => (
         <span
           key={chart.id}
@@ -226,7 +254,9 @@ function Stack({ item, knitting, pinRef, onOpen }: StackProps) {
       <span className="stack-pin">
         <Pin headRef={knitting ? pinRef : undefined} />
       </span>
+      {knitting && <Ball chart={knitting} ballRef={ballRef} />}
       <span className="swatch-tag stack-tag" aria-hidden style={{ transform: `rotate(${(-2 * flip).toFixed(1)}deg)` }}>
+        {knitting && <small className="swatch-now">вяжу сейчас</small>}
         <b>{tag.title}</b>
         <i>{tag.text}</i>
       </span>
@@ -234,18 +264,31 @@ function Stack({ item, knitting, pinRef, onOpen }: StackProps) {
   )
 }
 
-/** К спице нить подходит снизу слева; к булавке стопки — сверху, по полю, чтобы не прятаться под образцами. */
+/** От клубка у нижнего левого угла: к спице — коротко вверх вдоль края; к булавке стопки — в обход угла, сверху,
+ *  чтобы не прятаться под образцами. */
 function threadPath(f: Point, t: Point, fromAbove: boolean): string {
   const p = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`
-  const c1 = fromAbove ? p(f.x - 10, t.y - 120) : p(f.x + 40, f.y - 90)
-  const c2 = fromAbove ? p(t.x - 70, t.y - 90) : p(t.x - 70, t.y + 80)
+  const rise = Math.max(f.y - t.y, 0)
+  const c1 = fromAbove ? p(f.x - 34, t.y - 30) : p(f.x - 16, f.y - rise * 0.55)
+  const c2 = fromAbove ? p(t.x - 60, t.y - 64) : p(t.x - 22, t.y + rise * 0.5)
   return `M${p(f.x, f.y)} C${c1}, ${c2}, ${p(t.x, t.y)}`
 }
 
-type CardProps = { chart: Chart; title: string; current: boolean; knobRef: Ref<SVGCircleElement>; onOpen: (id: string) => void }
+type CardProps = {
+  chart: Chart
+  /** Изделие — мелкой строкой бирки (главная доска); на доске изделия его нет, оно в заголовке. */
+  project?: Project
+  current: boolean
+  knobRef: Ref<SVGCircleElement>
+  ballRef: Ref<HTMLSpanElement>
+  onOpen: (id: string) => void
+}
 
-function SwatchCard({ chart, title, current, knobRef, onOpen }: CardProps) {
+function SwatchCard({ chart, project, current, knobRef, ballRef, onOpen }: CardProps) {
   const layout = swatchLayout(chart, current)
+  const title = project ? chartTitle(chart, project) : shortTitle(chart)
+  // Схема, названная как изделие, — одно слово, без повтора (как в chartTitle).
+  const over = project && project.name !== chart.name ? project.name : null
   const tag = swatchTag(chart.calibration, chart.active)
   return (
     <button
@@ -255,10 +298,12 @@ function SwatchCard({ chart, title, current, knobRef, onOpen }: CardProps) {
       onClick={() => onOpen(chart.id)}
       aria-label={`${title}, ${tag.text}${layout.thread ? ', вяжу сейчас' : ''}`}
     >
-      {layout.thread && <span className="caps swatch-now">вяжу сейчас</span>}
       <Swatch layout={layout} color={ACCENTS[chart.accent].hex} texture={chart.texture} knobRef={layout.thread ? knobRef : undefined} />
+      {layout.thread && <Ball chart={chart} ballRef={ballRef} />}
       <span className="swatch-tag" style={{ transform: `rotate(${(-layout.tilt * 1.4).toFixed(2)}deg)` }}>
-        <b>{title}</b>
+        {layout.thread && <small className="swatch-now">вяжу сейчас</small>}
+        {over && <small className="swatch-over">{over}</small>}
+        <b>{chart.name}</b>
         <i>
           {tag.before}
           <em>{tag.status}</em>

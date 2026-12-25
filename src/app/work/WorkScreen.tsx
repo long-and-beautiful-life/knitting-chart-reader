@@ -26,9 +26,11 @@ type Props = {
   onJump: () => void
   /** Кнопка ☰ — меню. */
   onMenu: () => void
+  /** «← Мои схемы» — прямо на доску, без меню. */
+  onBoard: () => void
 }
 
-export function WorkScreen({ chart, project, highlight, columnSide, onForward, onBack, onJump, onMenu }: Props) {
+export function WorkScreen({ chart, project, highlight, columnSide, onForward, onBack, onJump, onMenu, onBoard }: Props) {
   const landscape = useLandscape()
   // Телефон боком: овцы нет, номер и клубок мельче — иначе клубок уходит под край (решение владелицы, ROW-26).
   const compact = useShortLandscape()
@@ -64,7 +66,12 @@ export function WorkScreen({ chart, project, highlight, columnSide, onForward, o
 
   const title = (
     <div className="work-head">
-      <span className="caps work-title">{chartTitle(chart, project)}</span>
+      <div className="work-head-main">
+        <button type="button" className="caps work-up" onClick={onBoard}>
+          ← Мои схемы
+        </button>
+        <span className="caps work-title">{chartTitle(chart, project)}</span>
+      </div>
       <button type="button" className="work-menu" onClick={onMenu} aria-label="Меню">
         ☰
       </button>

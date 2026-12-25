@@ -1,5 +1,5 @@
-/* Доска «Мои схемы». Всё под зерном (base.css): шапка и образцы — слой 1, нить — 0, клубок — поверх образцов,
-   но тоже под зерном (слой 1, позже в разметке). */
+/* Доска «Мои схемы». Всё под зерном (base.css): шапка и образцы — слой 1, нить — 0, клубок — в своём образце
+   (слой 1), поверх соседей слева. */
 .board {
   position: relative; height: 100%; overflow: auto;
   padding: calc(24px + var(--safe-t)) calc(34px + var(--safe-r)) calc(40px + var(--safe-b)) calc(34px + var(--safe-l));
@@ -8,23 +8,34 @@
 .board-head h1 { margin: 0; max-width: 100%; }
 .board-head .big-number { display: block; max-width: 100%; height: auto; }
 .board-title { display: grid; justify-items: start; gap: 2px; min-width: 0; max-width: 100%; }
-.board-side { display: grid; justify-items: end; gap: 8px; }
+.board-side { display: grid; justify-items: end; gap: 2px; }
+.board-tools { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: flex-end; }
+.board-meta { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: flex-end; min-height: 44px; }
+/* У доски своего цвета нет: главная кнопка — тушью. */
+.board-add { --accent: var(--ink); font-size: 15px; padding: 11px 20px; white-space: nowrap; }
 .board-up { min-height: 44px; font-size: 11px; color: var(--mustard-text); }
 .head-links { display: flex; gap: 22px; }
 .board-sum { color: var(--mustard-text); }
 .board-toggle { display: flex; gap: 14px; font-size: 14px; font-weight: 500; }
 .board-toggle button { min-height: 44px; padding: 0 2px; }
 .board-toggle button.on { font-weight: 700; background: linear-gradient(to top, transparent 12px, var(--mustard) 12px, var(--mustard) 19px, transparent 19px); }
-.board-grid { display: flex; flex-wrap: wrap; gap: 46px 44px; align-items: center; justify-content: center; padding: 34px 0 20px; }
+/* Образцы разного размера стоят на общей нижней линии — по ней же висят бирки. */
+.board-grid { display: flex; flex-wrap: wrap; gap: 52px 56px; align-items: flex-end; justify-content: center; padding: 40px 0 20px; }
 .board-head, .board-grid { position: relative; z-index: 1; }
 
-.swatch { position: relative; display: block; padding-bottom: 26px; text-align: left; }
+/* Бирка висит под образцом и лишь краем заходит на него: у едва начатой схемы она не закрывает спицу. */
+.swatch { position: relative; display: block; padding-bottom: 44px; text-align: left; }
 .swatch-art { display: block; max-width: 100%; height: auto; overflow: visible; }
-.swatch-now { position: absolute; top: -22px; left: 2px; color: var(--accent); font-size: 10.5px; }
+/* Бирка не шире своего образца: длинное название переносится, а не ложится на соседей. */
 .swatch-tag {
-  position: absolute; right: -22px; bottom: 0; background: #fffaf0; padding: 8px 12px 9px 21px; border-radius: 3px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 3px 8px rgb(0 0 0 / .08); font-size: 12px; line-height: 1.3; white-space: nowrap; display: grid;
+  position: absolute; right: -14px; bottom: 0; background: #fffaf0; padding: 8px 12px 9px 21px; border-radius: 3px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 3px 8px rgb(0 0 0 / .08); font-size: 12px; line-height: 1.3; display: grid;
+  width: max-content; max-width: calc(100% + 6px); text-align: left; text-wrap: balance; overflow-wrap: anywhere;
 }
+.swatch-tag small { font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1.5; }
+/* «Вяжу сейчас» — первой строкой бирки, цветом схемы: над образцом подпись спорила с нитью и булавкой. */
+.swatch-now { color: var(--accent); }
+.swatch-over { opacity: .55; }
 .swatch-tag::before {
   content: ''; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
   background: var(--paper); box-shadow: inset 0 0 0 1.2px rgb(27 24 21 / .45);
@@ -47,6 +58,9 @@
 .stack-tag { bottom: -26px; }
 .stack-tag b { font-size: 15px; }
 
+.board-empty { display: grid; justify-items: center; gap: 18px; text-align: center; padding-top: 6vh; max-width: 420px; }
+.board-empty p { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.board-empty .board-empty-hint { font-size: 13.5px; font-weight: 500; opacity: .6; }
 .board-new {
   width: 150px; height: 140px; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center;
   border: 1.6px dashed rgb(27 24 21 / .45); border-radius: 5px; font-size: 13px; font-weight: 600; opacity: .75;
@@ -56,22 +70,25 @@
 .board-new:hover, .board-new:focus-visible { opacity: 1; }
 .board-new:focus-visible { outline: 2px solid var(--mustard); outline-offset: 6px; }
 
-.board-ball { position: absolute; z-index: 1; left: calc(30px + var(--safe-l)); bottom: calc(20px + var(--safe-b)); pointer-events: none; }
+.board-ball { position: absolute; left: -36px; bottom: 4px; pointer-events: none; }
+.stack .board-ball { bottom: -34px; left: -30px; }
 .board-thread { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; overflow: visible; z-index: 0; }
 
-/* телефон: две колонки с прокруткой; клубок прибит к углу окна */
+/* телефон: две колонки с прокруткой */
 @media (max-width: 640px) {
   .board { padding: calc(18px + var(--safe-t)) calc(16px + var(--safe-r)) calc(90px + var(--safe-b)) calc(16px + var(--safe-l)); }
   .board-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 22px; justify-items: center; }
   .swatch { max-width: 100%; }
   .swatch-art { width: min(100%, 150px); }
-  .swatch-tag { right: -6px; font-size: 11px; white-space: normal; max-width: 150px; }
+  .swatch-tag { right: -6px; font-size: 11px; max-width: min(150px, calc(100% + 6px)); }
   .swatch-tag b { font-size: 12px; }
   .board-new { width: 130px; height: 120px; }
-  .board-side { justify-items: start; gap: 2px; }
+  .board-side { justify-items: start; }
+  .board-tools, .board-meta { justify-content: flex-start; gap: 6px 16px; }
+  .board-ball { left: -14px; }
+  .stack .board-ball { left: -12px; }
   /* стопка целиком — не шире образца на телефоне */
   .stack { --k: min(1, calc(140 / (var(--w) + var(--step) * (var(--n) - 1)))); }
-  .board-ball { position: fixed; }
 }
 
 /* перелёт образцов между видами (ROW-15): образец летит к своему листу; остальное — плавной сменой */
@@ -89,5 +106,5 @@
 /* Записка не закрывает нижний ряд образцов: доска прокручивается дальше. */
 .board:has(.install-hint) { padding-bottom: calc(130px + var(--safe-b)); }
 @media (max-width: 640px) {
-  .install-hint { left: calc(96px + var(--safe-l)); right: calc(12px + var(--safe-r)); max-width: none; }
+  .install-hint { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); max-width: none; }
 }
