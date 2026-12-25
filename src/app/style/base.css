@@ -29,7 +29,7 @@ body {
 }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Кнопки экранов и листов — без системного оформления; специфичность нулевая, чтобы классы ниже побеждали. */
-:where(.work, .sheet, .done-screen) button { border: 0; background: none; padding: 0; color: var(--ink); }
+:where(.work, .sheet, .done-screen, .board) button { border: 0; background: none; padding: 0; color: var(--ink); }
 /* Главное действие — пилюля цвета изделия; второстепенное — подчёркнутая ссылка. */
 .btn-pill {
   background: var(--accent); color: var(--cream); font-weight: 700; font-size: 16px; letter-spacing: .02em;

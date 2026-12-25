@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { DONE } from '../model/types.ts'
+import { BACK, SLEEVE } from '../storage/fixtures.ts'
+import { swatchLayout } from './swatch.ts'
+
+const ids = Array.from({ length: 200 }, (_, i) => `chart-${i}`)
+
+describe('swatchLayout', () => {
+  it('наклон до 2,5° в обе стороны, постоянный для схемы', () => {
+    const tilts = ids.map((id) => swatchLayout({ ...BACK, id }, false).tilt)
+    expect(Math.max(...tilts.map(Math.abs))).toBeLessThanOrEqual(2.5)
+    expect(tilts.some((t) => t < -1) && tilts.some((t) => t > 1)).toBe(true)
+    expect(swatchLayout(BACK, false).tilt).toBe(swatchLayout({ ...BACK, active: 41 }, true).tilt)
+  })
+
+  it('размер образца постоянный для схемы и из нескольких', () => {
+    const sizes = new Set(ids.map((id) => swatchLayout({ ...BACK, id }, false).w))
+    expect(sizes.size).toBeGreaterThan(1)
+    expect(swatchLayout(BACK, false).w).toBe(swatchLayout({ ...BACK, active: 1 }, false).w)
+  })
+
+  it('вязаная часть растёт снизу на долю провязанного', () => {
+    const at137 = swatchLayout(BACK, false)
+    expect(at137.knitH).toBeCloseTo((at137.h * 68) / 107)
+    expect(swatchLayout({ ...BACK, active: 1 }, false).knitH).toBe(0)
+  })
+
+  it('готовая — целый образец, без спицы и пунктира', () => {
+    const done = swatchLayout(SLEEVE, false)
+    expect(done).toMatchObject({ done: true, knitH: done.h, needle: false })
+  })
+
+  it('нить «вяжу сейчас» — только у текущей неготовой схемы', () => {
+    expect(swatchLayout(BACK, true).thread).toBe(true)
+    expect(swatchLayout(BACK, false).thread).toBe(false)
+    expect(swatchLayout({ ...SLEEVE, active: DONE }, true).thread).toBe(false)
+  })
+})
