@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { type Calibration, DONE } from '../model/types.ts'
-import { ballLabel, rowNote } from './labels.ts'
+import { ballLabel, progressLabel, rowNote } from './labels.ts'
 
 const MOTIF5: Calibration = {
   image: { width: 1122, height: 2648 },
@@ -44,5 +44,17 @@ describe('rowNote', () => {
   it('has nothing to add when every row is printed', () => {
     expect(rowNote(EVERY_ROW, 7)).toBe('')
     expect(rowNote(EVERY_ROW, 40)).toBe('последний ряд')
+  })
+})
+
+describe('progressLabel', () => {
+  it('считает провязанные пары: текущая пара не в счёт, «готово» — все', () => {
+    expect(progressLabel(MOTIF5, 1)).toBe('связано 0 из 107 пар')
+    expect(progressLabel(MOTIF5, 137)).toBe('связано 68 из 107 пар')
+    expect(progressLabel(MOTIF5, 213)).toBe('связано 106 из 107 пар')
+    expect(progressLabel(MOTIF5, DONE)).toBe('связано 107 из 107 пар')
+  })
+  it('без изнаночных пар считает ряды', () => {
+    expect(progressLabel(EVERY_ROW, 11)).toBe('связано 10 из 40 рядов')
   })
 })

@@ -1,13 +1,15 @@
 // Рабочий экран «шерстяной плакат»: альбом — схема и колонка сбоку (сторона настраивается), портрет — номер сверху,
-// клубок снизу. От клубка к мазку тянется нить. Овца-прогресс — ROW-9, меню и «Перейти к ряду» — ROW-10.
+// клубок снизу. От клубка к мазку тянется нить, овца показывает провязанное. Меню и «Перейти к ряду» — ROW-10.
 import { useLayoutEffect, useRef, useState } from 'react'
+import { progress } from '../model/rows.ts'
 import { type Chart, type ColumnSide, DONE, type Highlight, type Project } from '../model/types.ts'
 import { ACCENTS, accentVars } from '../style/palette.ts'
 import { BackArrow } from './art/BackArrow.tsx'
 import { BigNumber } from './art/BigNumber.tsx'
+import { Sheep } from './art/Sheep.tsx'
 import { BallLabel, YarnBall } from './art/YarnBall.tsx'
 import { ChartView } from './ChartView.tsx'
-import { ballLabel, rowNote } from './labels.ts'
+import { ballLabel, progressLabel, rowNote } from './labels.ts'
 import { Thread } from './Thread.tsx'
 import { type Point, type Rect, threadEnds, type ThreadLayout } from './thread.ts'
 import { useLandscape } from './useLandscape.ts'
@@ -87,6 +89,12 @@ export function WorkScreen({ chart, project, highlight, columnSide, onForward, o
       <div className="work-note">{rowNote(cal, active)}</div>
     </div>
   )
+  const sheep = (
+    <div className="work-sheep">
+      <Sheep progress={progress(cal, active)} color={accent.hex} width={landscape ? 200 : 118} />
+      <div className="work-cap">{progressLabel(cal, active)}</div>
+    </div>
+  )
   const actions = (
     <div className="work-acts">
       <button type="button" className="work-back" onClick={onBack} disabled={active === cal.firstRow} aria-label="Назад">
@@ -121,13 +129,17 @@ export function WorkScreen({ chart, project, highlight, columnSide, onForward, o
           <aside className="work-col">
             {title}
             {number}
+            {sheep}
             {actions}
           </aside>
         </>
       ) : (
         <>
           {title}
-          {number}
+          <div className="work-info">
+            {number}
+            {sheep}
+          </div>
           {chartView}
           {actions}
         </>

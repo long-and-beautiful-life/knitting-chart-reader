@@ -17,6 +17,11 @@
 @keyframes work-stamp { from { transform: scale(1.06); } to { transform: scale(1); } }
 .work-done-word { display: block; font-weight: 700; font-size: 44px; letter-spacing: -.02em; color: var(--accent); }
 .work-note { font-size: 15px; font-weight: 500; margin-top: 6px; min-height: 1.4em; }
+.sheep { display: block; overflow: visible; }
+/* Свитер подрастает коротко и спокойно; при «уменьшении движения» base.css снимает переход. */
+.sheep-sweater { transition: transform .45s cubic-bezier(.2, .7, .3, 1); }
+.sheep-band { transition: opacity .45s ease-out; }
+.work-cap { font-size: 12.5px; font-weight: 500; opacity: .7; margin-top: 2px; }
 .work-acts { display: flex; align-items: flex-end; gap: 14px; }
 .work-back { display: grid; justify-items: center; gap: 4px; }
 .work-back .caps { font-size: 10.5px; letter-spacing: .14em; }
@@ -36,13 +41,15 @@
 }
 .work.left .work-col { padding-left: calc(22px + var(--safe-l)); padding-right: 26px; }
 .work.land .work-number { margin-top: 22px; }
+.work.land .work-sheep { margin: 18px 0 0 -8px; }
 .work.land .work-acts { margin-top: auto; }
 .work.left .work-acts { flex-direction: row-reverse; justify-content: flex-end; }
 
 /* портрет: шапка, номер, схема, клубок */
 .work.port { display: grid; grid-template-rows: auto auto 1fr auto; }
 .work.port .work-head { padding: calc(14px + var(--safe-t)) 18px 0; }
-.work.port .work-number { padding: 4px 18px 12px; }
+.work-info { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 4px 18px 12px; }
+.work.port .work-sheep { display: grid; justify-items: end; text-align: right; }
 .work.port .work-note { font-size: 14px; margin-top: 2px; }
 .work.port .work-chart { margin: 0 16px; }
 .work.port .work-acts { justify-content: space-between; align-items: center; padding: 10px 22px calc(14px + var(--safe-b)); }
