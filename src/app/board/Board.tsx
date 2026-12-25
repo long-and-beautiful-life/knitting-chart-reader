@@ -28,13 +28,15 @@ type Props = {
   onOpenProject: (projectId: string) => void
   onUp: () => void
   onNew: () => void
+  /** Лист «Изделие» на доске изделия. */
+  onEditProject: () => void
   /** Изделие, с доски которого вернулись, — на его стопку ставим фокус. */
   returnTo?: string | null
   /** Прокрутка главной доски между визитами (доска перемонтируется при каждой смене). */
   mainScroll?: { current: number }
 }
 
-export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp, onNew, returnTo, mainScroll }: Props) {
+export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp, onNew, onEditProject, returnTo, mainScroll }: Props) {
   const { charts, projects, settings } = library
   // Изделие пропало (удалили) — показываем главную доску.
   const inProject = projectId === undefined ? null : projectBoard(charts, projects, projectId)
@@ -105,9 +107,14 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
       <header className="board-head">
         {inProject ? (
           <div className="board-title">
-            <button type="button" className="caps board-up" onClick={onUp}>
-              ← Мои схемы
-            </button>
+            <div className="head-links">
+              <button type="button" className="caps board-up" onClick={onUp}>
+                ← Мои схемы
+              </button>
+              <button type="button" className="caps board-up" onClick={onEditProject} aria-label={`Изменить изделие «${inProject.project.name}»`}>
+                Изменить
+              </button>
+            </div>
             <h1 aria-label={inProject.project.name}>
               <BigNumber value={inProject.project.name} color={INK} height={44} />
             </h1>

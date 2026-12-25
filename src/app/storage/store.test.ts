@@ -260,3 +260,104 @@ describe('calibrating a chart', () => {
     expect(store.getSnapshot()).toBe(before)
   })
 })
+
+describe('editing and deleting', () => {
+  const PILLOW = { id: 'p-pillow', name: 'Подушка' }
+  const FRONT_P = { ...FRONT, id: 'c-pfront', projectId: PILLOW.id, imageId: 'img-pfront' }
+  const disk = () => memory({ [STORAGE_KEY]: JSON.stringify(stored({ projects: [SWEATER, PILLOW], charts: [BACK, SLEEVE, FRONT_P] })) })
+  const ids = () => {
+    let n = 0
+    return () => `id-${++n}`
+  }
+
+  it('renames a chart and keeps it after a reload', () => {
+    const d = disk()
+    expect(createLibraryStore(d, NOW).editChart(BACK.id, { name: 'Спинка с косой', project: { id: SWEATER.id } })).toBe(true)
+    const back = createLibraryStore(d, NOW).getSnapshot().library.charts.find((c) => c.id === BACK.id)
+    expect(back).toMatchObject({ name: 'Спинка с косой', projectId: SWEATER.id, active: 137 })
+  })
+
+  it('moves the last chart of a project away — the empty project disappears', () => {
+    const store = createLibraryStore(disk(), NOW)
+    store.editChart(FRONT_P.id, { name: 'Перед', project: { id: SWEATER.id } })
+    const { projects, charts } = store.getSnapshot().library
+    expect(projects).toEqual([SWEATER])
+    expect(charts.find((c) => c.id === FRONT_P.id)?.projectId).toBe(SWEATER.id)
+  })
+
+  it('moves a chart into a new project', () => {
+    const store = createLibraryStore(disk(), NOW, ids())
+    store.editChart(SLEEVE.id, { name: 'Рукав', project: { name: 'Кардиган' } })
+    const { projects, charts } = store.getSnapshot().library
+    const cardigan = projects.find((p) => p.name === 'Кардиган')!
+    expect(charts.find((c) => c.id === SLEEVE.id)?.projectId).toBe(cardigan.id)
+    expect(projects.map((p) => p.name)).toEqual(['Свитер с косами', 'Подушка', 'Кардиган'])
+  })
+
+  it('deletes a chart: gives back its image to remove, forgets it as current, drops an empty project', () => {
+    const d = disk()
+    const store = createLibraryStore(d, NOW)
+    expect(store.deleteChart(BACK.id)).toEqual(['img-back'])
+    expect(store.deleteChart(FRONT_P.id)).toEqual(['img-pfront'])
+    const { library } = createLibraryStore(d, NOW).getSnapshot()
+    expect(library.charts.map((c) => c.id)).toEqual([SLEEVE.id])
+    expect(library.projects).toEqual([SWEATER])
+    expect(library.settings.lastChartId).toBeNull()
+  })
+
+  it('renames a project', () => {
+    const d = disk()
+    expect(createLibraryStore(d, NOW).renameProject(PILLOW.id, 'Подушка «Домик»')).toBe(true)
+    expect(createLibraryStore(d, NOW).getSnapshot().library.projects[1]).toEqual({ id: PILLOW.id, name: 'Подушка «Домик»' })
+  })
+
+  it('deletes a project with all its charts and their images', () => {
+    const d = disk()
+    expect(createLibraryStore(d, NOW).deleteProject(SWEATER.id)).toEqual(['img-back', 'img-sleeve'])
+    const { library } = createLibraryStore(d, NOW).getSnapshot()
+    expect(library.projects).toEqual([PILLOW])
+    expect(library.charts.map((c) => c.id)).toEqual([FRONT_P.id])
+    expect(library.settings.lastChartId).toBeNull()
+  })
+
+  it('a change that could not be written is rolled back; images are not given away', () => {
+    const d = disk()
+    const store = createLibraryStore(d, NOW)
+    const before = store.getSnapshot().library
+    d.setItem = () => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    }
+    expect(store.deleteChart(BACK.id)).toBeNull()
+    expect(store.deleteProject(SWEATER.id)).toBeNull()
+    expect(store.editChart(BACK.id, { name: 'X', project: { id: SWEATER.id } })).toBe(false)
+    expect(store.renameProject(SWEATER.id, 'X')).toBe(false)
+    expect(store.getSnapshot().library).toEqual(before)
+  })
+
+  it('deleting a chart that is not current keeps the current one', () => {
+    const store = createLibraryStore(disk(), NOW)
+    store.deleteChart(SLEEVE.id)
+    expect(store.getSnapshot().library.settings.lastChartId).toBe(BACK.id)
+  })
+
+  it('an image still used by a remaining chart is not given away', () => {
+    const shared = { ...SLEEVE, imageId: BACK.imageId }
+    const d = memory({ [STORAGE_KEY]: JSON.stringify(stored({ projects: [SWEATER, PILLOW], charts: [BACK, shared, FRONT_P] })) })
+    expect(createLibraryStore(d, NOW).deleteChart(BACK.id)).toEqual([])
+  })
+
+  it('a chart cannot be moved into a project that does not exist', () => {
+    const store = createLibraryStore(disk(), NOW)
+    const before = store.getSnapshot()
+    expect(store.editChart(BACK.id, { name: 'Спинка', project: { id: 'gone' } })).toBe(false)
+    expect(store.getSnapshot()).toBe(before)
+  })
+
+  it('unknown ids change nothing', () => {
+    const store = createLibraryStore(disk(), NOW)
+    const before = store.getSnapshot()
+    expect(store.deleteChart('gone')).toEqual([])
+    expect(store.deleteProject('gone')).toEqual([])
+    expect(store.getSnapshot()).toBe(before)
+  })
+})

@@ -37,6 +37,39 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
     listeners.forEach((l) => l())
   }
 
+  /** Изменение, которое без записи на устройство бессмысленно (добавить, перенести, удалить): не записалось — откат.
+   *  Иначе после перезагрузки схема «вернулась» бы, а её картинку мы бы уже стёрли. */
+  function commitOrRollback(library: Library): boolean {
+    const before = snapshot
+    commit(library)
+    if (!snapshot.saveError) return true
+    snapshot = before
+    listeners.forEach((l) => l())
+    return false
+  }
+
+  /** Изделия без схем не живут: опустевшее исчезает; текущая — только существующая. */
+  function tidy(library: Library): Library {
+    const used = new Set(library.charts.map((c) => c.projectId))
+    const { lastChartId } = library.settings
+    return {
+      ...library,
+      projects: library.projects.filter((p) => used.has(p.id)),
+      settings: lastChartId && !library.charts.some((c) => c.id === lastChartId) ? { ...library.settings, lastChartId: null } : library.settings,
+    }
+  }
+
+  /** Удаление схем; ключи их картинок — тому, кто сотрёт их из IndexedDB. null — не записалось, ничего не удалено. */
+  function removeCharts(gone: (c: Chart) => boolean, dropProject?: ProjectId): string[] | null {
+    const { library } = snapshot
+    const removed = library.charts.filter(gone)
+    if (removed.length === 0 && !library.projects.some((p) => p.id === dropProject)) return []
+    const next = tidy({ ...library, charts: library.charts.filter((c) => !gone(c)), projects: library.projects.filter((p) => p.id !== dropProject) })
+    // Картинку, которой пользуется оставшаяся схема, не трогаем.
+    const kept = new Set(next.charts.map((c) => c.imageId))
+    return commitOrRollback(next) ? [...new Set(removed.map((c) => c.imageId))].filter((id) => !kept.has(id)) : null
+  }
+
   /** Сдвиг активной строки текущей схемы. */
   function move(step: (cal: Calibration, a: Active) => Active) {
     const { library } = snapshot
@@ -77,7 +110,6 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
     /** Загруженная схема, ещё не размеченная; текущей не становится.
      *  null — не записалась на устройство: тогда её нет и в памяти (иначе пропала бы после перезагрузки). */
     addChart({ name, project, imageId }: NewChart): ChartId | null {
-      const before = snapshot
       const { library } = snapshot
       const projects = 'id' in project ? library.projects : [...library.projects, { id: newId(), name: project.name }]
       const chart: Chart = {
@@ -90,11 +122,7 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
         active: 0,
         savedAt: now().toISOString(),
       }
-      commit({ ...library, projects, charts: [...library.charts, chart] })
-      if (!snapshot.saveError) return chart.id
-      snapshot = before
-      listeners.forEach((l) => l())
-      return null
+      return commitOrRollback({ ...library, projects, charts: [...library.charts, chart] }) ? chart.id : null
     },
     /** Разметка: новая схема начинается с первого ряда; переразметка оставляет ряд, подогнав его к новой сетке. */
     calibrate(id: ChartId, calibration: Calibration) {
@@ -106,6 +134,24 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
       const done = { ...chart, calibration, active, savedAt: now().toISOString() }
       commit({ ...library, charts: library.charts.map((c) => (c === chart ? done : c)) })
     },
+    /** Новое имя и изделие (то же, другое или новое). false — не записалось. */
+    editChart(id: ChartId, { name, project }: Omit<NewChart, 'imageId'>): boolean {
+      const { library } = snapshot
+      if (!library.charts.some((c) => c.id === id)) return false
+      if ('id' in project && !library.projects.some((p) => p.id === project.id)) return false
+      const projects = 'id' in project ? library.projects : [...library.projects, { id: newId(), name: project.name }]
+      const projectId = 'id' in project ? project.id : projects.at(-1)!.id
+      const charts = library.charts.map((c) => (c.id === id ? { ...c, name, projectId } : c))
+      return commitOrRollback(tidy({ ...library, projects, charts }))
+    },
+    deleteChart: (id: ChartId) => removeCharts((c) => c.id === id),
+    renameProject(id: ProjectId, name: string): boolean {
+      const { library } = snapshot
+      if (!library.projects.some((p) => p.id === id)) return false
+      return commitOrRollback({ ...library, projects: library.projects.map((p) => (p.id === id ? { ...p, name } : p)) })
+    },
+    /** Изделие вместе со всеми схемами. */
+    deleteProject: (id: ProjectId) => removeCharts((c) => c.projectId === id, id),
     setHighlight: (h: Highlight) => setting('highlight', h),
     setColumnSide: (s: ColumnSide) => setting('columnSide', s),
     setBoardView: (v: BoardView) => setting('boardView', v),

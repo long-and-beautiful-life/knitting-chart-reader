@@ -59,3 +59,8 @@ export function getImage(id: string): Promise<Blob | undefined> {
 export function deleteImage(id: string): Promise<void> {
   return run('readwrite', (s) => s.delete(id)).then(() => undefined)
 }
+
+/** Ключи всех картинок — для уборки сирот. */
+export function imageIds(): Promise<string[]> {
+  return run('readonly', (s) => s.getAllKeys() as IDBRequest<string[]>)
+}

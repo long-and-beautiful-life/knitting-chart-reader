@@ -5,6 +5,7 @@ import { INK } from '../style/palette.ts'
 import { BigNumber } from '../work/art/BigNumber.tsx'
 import { checkImageFile, decodeImage, IMAGE_TYPES } from './file.ts'
 import { checkNewChart, type FormErrors, MAX_NAME, type ProjectChoice } from './form.ts'
+import { ProjectPicker } from './ProjectPicker.tsx'
 import './upload.css'
 
 export type Upload = { name: string; project: { id: ProjectId } | { name: string }; file: File }
@@ -76,7 +77,6 @@ export function NewChartScreen({ projects, charts, projectId, onBack, onSave }: 
     }
   }
 
-  const newName = project?.kind === 'new' ? project.name : null
   return (
     <main className="upload" aria-label="Новая схема">
       <header className="upload-head">
@@ -138,40 +138,7 @@ export function NewChartScreen({ projects, charts, projectId, onBack, onSave }: 
             {errors.name ?? 'Коротко: «Спинка», «Рукав», «Перед»'}
           </p>
 
-          <span className="caps upload-lbl" id={`${id}-proj`}>
-            Изделие
-          </span>
-          <div className="upload-projects" role="group" aria-labelledby={`${id}-proj`}>
-            {projects.map((p) => {
-              const on = project?.kind === 'existing' && project.id === p.id
-              return (
-                <button key={p.id} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => setProject({ kind: 'existing', id: p.id })}>
-                  <span>{p.name}</span>
-                </button>
-              )
-            })}
-            <button type="button" className={newName !== null ? 'on' : ''} aria-pressed={newName !== null} onClick={() => setProject({ kind: 'new', name: newName ?? '' })}>
-              <span>+ Новое изделие</span>
-            </button>
-          </div>
-          {newName !== null && (
-            <input
-              className="upload-input"
-              aria-label="Название изделия"
-              value={newName}
-              maxLength={MAX_NAME + 10}
-              autoComplete="off"
-              placeholder="Свитер с косами"
-              aria-invalid={errors.project ? true : undefined}
-              aria-describedby={errors.project ? `${id}-proj-msg` : undefined}
-              onChange={(e) => setProject({ kind: 'new', name: e.target.value })}
-            />
-          )}
-          {errors.project && (
-            <p id={`${id}-proj-msg`} className="upload-error">
-              {errors.project}
-            </p>
-          )}
+          <ProjectPicker projects={projects} value={project} error={errors.project} onChange={setProject} />
 
           <div className="upload-acts">
             {saveError && (

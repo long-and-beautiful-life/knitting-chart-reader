@@ -13,7 +13,7 @@ import { type FoundGrid, findGridInImage } from './grid.ts'
 import { MarkViewer } from './MarkViewer.tsx'
 import './upload.css'
 
-type Props = { chart: Chart; project?: Project; onBack: () => void; onDone: (cal: Calibration) => void }
+type Props = { chart: Chart; project?: Project; onBack: () => void; onEdit: () => void; onDone: (cal: Calibration) => void }
 type Size = { width: number; height: number }
 type Step = 'bottom' | 'top' | 'check'
 
@@ -21,7 +21,7 @@ const ZOOMS = [1, 2, 4]
 /** Проверочная строка «середина схемы» — пока её не двигали. */
 const MIDDLE = -1
 
-export function CalibrateScreen({ chart, project, onBack, onDone }: Props) {
+export function CalibrateScreen({ chart, project, onBack, onEdit, onDone }: Props) {
   const url = useChartImage(chart.imageId)
   const [size, setSize] = useState<Size | null>(null)
   const [broken, setBroken] = useState(false)
@@ -54,9 +54,14 @@ export function CalibrateScreen({ chart, project, onBack, onDone }: Props) {
   return (
     <main className="upload calibrate" aria-label={`Разметка: ${title}`} style={accentVars(chart.accent) as CSSProperties}>
       <header className="upload-head">
-        <button type="button" className="caps board-up" onClick={onBack}>
-          ← Мои схемы
-        </button>
+        <div className="head-links">
+          <button type="button" className="caps board-up" onClick={onBack}>
+            ← Мои схемы
+          </button>
+          <button type="button" className="caps board-up" onClick={onEdit}>
+            Схема…
+          </button>
+        </div>
         <h1 aria-label={title}>
           <BigNumber value={title} color={INK} height={36} />
         </h1>

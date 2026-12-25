@@ -10,6 +10,7 @@
 .board-title { display: grid; justify-items: start; gap: 2px; min-width: 0; max-width: 100%; }
 .board-side { display: grid; justify-items: end; gap: 8px; }
 .board-up { min-height: 44px; font-size: 11px; color: var(--mustard-text); }
+.head-links { display: flex; gap: 22px; }
 .board-sum { color: var(--mustard-text); }
 .board-toggle { display: flex; gap: 14px; font-size: 14px; font-weight: 500; }
 .board-toggle button { min-height: 44px; padding: 0 2px; }

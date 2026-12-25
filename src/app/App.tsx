@@ -2,9 +2,10 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Board } from './board/Board.tsx'
 import { browserTransitionEnv, withTransition } from './board/transition.ts'
-import { DONE, isReady, type ReadyChart } from './model/types.ts'
+import { type Chart, DONE, isReady, type ReadyChart } from './model/types.ts'
 import { boardOf, type NavAction, navigate, startView, type View } from './navigation.ts'
 import { SaveError } from './SaveError.tsx'
+import { removeImages } from './storage/cleanup.ts'
 import { deleteImage, putImage } from './storage/images.ts'
 import { randomId } from './storage/store.ts'
 import { libraryStore, useLibrary } from './storage/useLibrary.ts'
@@ -16,6 +17,8 @@ import { Menu } from './work/sheets/Menu.tsx'
 import { useKeys } from './work/useKeys.ts'
 import { useWakeLock } from './work/useWakeLock.ts'
 import { wakeText } from './work/wakeLock.ts'
+import { ChartSheet } from './edit/ChartSheet.tsx'
+import { ProjectSheet } from './edit/ProjectSheet.tsx'
 import { CalibrateScreen } from './upload/CalibrateScreen.tsx'
 import { NewChartScreen } from './upload/NewChartScreen.tsx'
 import { WorkScreen } from './work/WorkScreen.tsx'
@@ -43,7 +46,7 @@ export function App() {
 function Screens() {
   const { library, saveError, savedAt } = useLibrary()
   const [view, setView] = useState<View>(() => startView(library.settings.lastChartId))
-  const [sheet, setSheet] = useState<'menu' | 'jump' | null>(null)
+  const [sheet, setSheet] = useState<'menu' | 'jump' | 'chart' | 'project' | null>(null)
   // Текущая — всегда размеченная: неразмеченная не открывается (store.open).
   const current = library.charts.find((c): c is ReadyChart => c.id === library.settings.lastChartId && isReady(c))
   const project = current && library.projects.find((p) => p.id === current.projectId)
@@ -66,6 +69,25 @@ function Screens() {
   }
 
   const calibrating = view.screen === 'calibrate' ? library.charts.find((c) => c.id === view.chartId) : undefined
+
+  /** Лист «Схема» для схемы; после удаления — на доску (with: куда именно). */
+  const chartSheet = (chart: Chart, after: NavAction) =>
+    sheet === 'chart' && (
+      <ChartSheet
+        chart={chart}
+        projects={library.projects}
+        charts={library.charts}
+        onSave={(edit) => libraryStore.editChart(chart.id, edit)}
+        onDelete={() => {
+          const images = libraryStore.deleteChart(chart.id)
+          if (images === null) return false
+          void removeImages(images, deleteImage)
+          go(after)
+          return true
+        }}
+        onClose={() => setSheet(null)}
+      />
+    )
 
   let screen
   if (view.screen === 'new') {
@@ -96,13 +118,26 @@ function Screens() {
         key={calibrating.id}
         chart={calibrating}
         project={library.projects.find((p) => p.id === calibrating.projectId)}
-        onBack={() => go({ type: 'up' })}
+        onBack={() => {
+          // Схему перенесли в другое изделие, пока размечали, — «←» ведёт на доску того, где она теперь.
+          const back = boardOf(view)
+          return back.screen === 'project' && back.projectId !== calibrating.projectId
+            ? go({ type: 'openProject', projectId: calibrating.projectId })
+            : go({ type: 'up' })
+        }}
+        onEdit={() => setSheet('chart')}
         onDone={(cal) => {
           libraryStore.calibrate(calibrating.id, cal)
           libraryStore.open(calibrating.id)
           go({ type: 'openChart' })
         }}
       />
+    )
+    screen = (
+      <>
+        {screen}
+        {chartSheet(calibrating, { type: 'up' })}
+      </>
     )
   } else if (view.screen === 'work' && current && current.active === DONE) {
     screen = <DoneScreen chart={current} project={project} onBack={libraryStore.back} onBoard={toBoard} />
@@ -131,6 +166,7 @@ function Screens() {
             onHighlight={libraryStore.setHighlight}
             onColumnSide={libraryStore.setColumnSide}
             onJump={() => setSheet('jump')}
+            onChart={() => setSheet('chart')}
             onRecalibrate={() => {
               setSheet(null)
               go({ type: 'calibrate', chartId: current.id })
@@ -139,6 +175,7 @@ function Screens() {
             onClose={() => setSheet(null)}
           />
         )}
+        {chartSheet(current, { type: 'myCharts' })}
         {sheet === 'jump' && (
           <JumpDialog
             cal={current.calibration}
@@ -178,8 +215,33 @@ function Screens() {
           go({ type: 'openChart' })
         }}
         onNew={() => go({ type: 'newChart' })}
+        onEditProject={() => setSheet('project')}
       />
     )
+    const editing = boardProject && library.projects.find((p) => p.id === boardProject)
+    if (sheet === 'project' && editing) {
+      const inside = library.charts.filter((c) => c.projectId === editing.id)
+      screen = (
+        <>
+          {screen}
+          <ProjectSheet
+            project={editing}
+            projects={library.projects}
+            charts={inside.length}
+            accent={inside.at(-1)?.accent ?? 'charcoal'}
+            onRename={(name) => libraryStore.renameProject(editing.id, name)}
+            onDelete={() => {
+              const images = libraryStore.deleteProject(editing.id)
+              if (images === null) return false
+              void removeImages(images, deleteImage)
+              go({ type: 'up' })
+              return true
+            }}
+            onClose={() => setSheet(null)}
+          />
+        </>
+      )
+    }
   }
   return (
     <>
