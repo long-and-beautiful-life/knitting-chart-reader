@@ -1,0 +1,18 @@
+<!-- Иконка Rowline (ROW-22, вариант B, утверждён владелицей). PNG в public/icons — снимки этого SVG в headless Chrome: 512, 192, 180 (apple-touch-icon); maskable-512 — то же содержимое в масштабе 0,7 к центру. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs>
+<filter id="r" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+<filter id="t" x="-10%" y="-40%" width="120%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="1" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+<filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .22 0"/></filter>
+<clipPath id="k"><circle cx="68" cy="68" r="61"/></clipPath>
+</defs><rect width="512" height="512" fill="#e9a91f"/>
+<path d="M330 360 C380 400 420 380 440 430 C450 455 470 470 500 474" fill="none" stroke="#d23729" stroke-width="9" stroke-linecap="round" filter="url(#t)"/>
+<g transform="translate(86 76) scale(2.35)">
+<g filter="url(#r)">
+  <circle cx="68" cy="68" r="62" fill="#d23729"/>
+  <g clip-path="url(#k)" fill="none" stroke-linecap="round">
+    <path d="M128 60 A62 62 0 0 1 52 128 Q100 112 128 60 Z" fill="#000" fill-opacity=".14" stroke="none"/>
+    <g stroke="#000" stroke-opacity=".2" stroke-width="2.2"><path d="M2 54 Q60 22 134 40"/><path d="M2 72 Q64 38 134 58"/><path d="M6 92 Q70 56 134 78"/><path d="M16 110 Q76 76 130 98"/></g>
+    <g stroke="#000" stroke-opacity=".16" stroke-width="2"><path d="M36 4 Q16 70 50 134"/><path d="M56 2 Q40 70 74 134"/></g>
+    <g stroke="#fbf6ea" stroke-opacity=".2" stroke-width="1.6"><path d="M4 63 Q62 30 134 49"/><path d="M10 101 Q73 66 132 88"/><path d="M46 3 Q28 70 62 134"/></g>
+  </g>
+</g></g><rect width="512" height="512" filter="url(#g)" opacity=".55" style="mix-blend-mode:multiply"/></svg>

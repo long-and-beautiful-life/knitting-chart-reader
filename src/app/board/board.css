@@ -75,3 +75,17 @@
 /* перелёт образцов между видами (ROW-15): образец летит к своему листу; остальное — плавной сменой */
 ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+
+/* Записка «добавьте на экран Домой» — бумажная бирка в правом нижнем углу, как бирки образцов. */
+.install-hint {
+  position: fixed; z-index: 1; right: calc(18px + var(--safe-r)); bottom: calc(18px + var(--safe-b)); max-width: 300px;
+  display: flex; gap: 6px; align-items: flex-start; background: #fffaf0; padding: 12px 6px 12px 16px; border-radius: 3px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 3px 8px rgb(0 0 0 / .08); transform: rotate(-1.2deg); font-size: 13.5px; line-height: 1.4;
+}
+.install-hint p { margin: 0; }
+.install-hint button { flex: none; width: 44px; height: 44px; margin: -12px -2px -12px 0; font-size: 15px; opacity: .6; }
+/* Записка не закрывает нижний ряд образцов: доска прокручивается дальше. */
+.board:has(.install-hint) { padding-bottom: calc(130px + var(--safe-b)); }
+@media (max-width: 640px) {
+  .install-hint { left: calc(96px + var(--safe-l)); right: calc(12px + var(--safe-r)); max-width: none; }
+}

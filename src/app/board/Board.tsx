@@ -9,6 +9,7 @@ import { chartTitle } from '../work/labels.ts'
 import { BigNumber } from '../work/art/BigNumber.tsx'
 import { YarnBall } from '../work/art/YarnBall.tsx'
 import { type BoardItem, boardItems, projectBoard, shortTitle, stackTag } from './groups.ts'
+import { InstallHint } from '../install/InstallHint.tsx'
 import { Pin } from './Pin.tsx'
 import { swatchLayout } from './swatch.ts'
 import { Swatch } from './Swatch.tsx'
@@ -156,6 +157,7 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
           <YarnBall color={ACCENTS[knitting.accent].ball} size={60} />
         </div>
       )}
+      <InstallHint />
       {ends && (
         <svg className="board-thread" style={{ height: ends.height }} aria-hidden>
           <path d={threadPath(ends.from, ends.to, toStack)} fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" filter={ROUGH_THIN} />
