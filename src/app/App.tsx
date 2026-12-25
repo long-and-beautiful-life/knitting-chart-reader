@@ -1,5 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Board } from './board/Board.tsx'
+import { browserTransitionEnv, withTransition } from './board/transition.ts'
 import { DONE } from './model/types.ts'
 import { type NavAction, navigate, startView, type View } from './navigation.ts'
 import { SaveError } from './SaveError.tsx'
@@ -44,6 +46,8 @@ function Screens() {
   // Откуда вернулись на главную доску — туда ставим фокус; где была прокрутка главной доски — туда и вернёмся.
   const [returnTo, setReturnTo] = useState<string | null>(null)
   const mainScroll = useRef(0)
+  // Смена вида доски и нырок — с перелётом образцов: React применяет смену синхронно внутри перехода.
+  const fly = (update: () => void) => withTransition(browserTransitionEnv(), () => flushSync(update))
   // Изделие пропало (удалили) — доска изделия превращается в главную.
   const boardProject = view.screen === 'project' && library.projects.some((p) => p.id === view.projectId) ? view.projectId : undefined
   const working = view.screen === 'work' && current !== undefined
@@ -106,15 +110,19 @@ function Screens() {
         projectId={boardProject}
         returnTo={returnTo}
         mainScroll={mainScroll}
-        onView={libraryStore.setBoardView}
-        onOpenProject={(projectId) => {
-          setReturnTo(null)
-          go({ type: 'openProject', projectId })
-        }}
-        onUp={() => {
-          setReturnTo(boardProject ?? null)
-          go({ type: 'up' })
-        }}
+        onView={(v) => fly(() => libraryStore.setBoardView(v))}
+        onOpenProject={(projectId) =>
+          fly(() => {
+            setReturnTo(null)
+            go({ type: 'openProject', projectId })
+          })
+        }
+        onUp={() =>
+          fly(() => {
+            setReturnTo(boardProject ?? null)
+            go({ type: 'up' })
+          })
+        }
         onOpen={(id) => {
           libraryStore.open(id)
           go({ type: 'openChart' })

@@ -13,6 +13,7 @@ import { Pin } from './Pin.tsx'
 import { swatchLayout } from './swatch.ts'
 import { Swatch } from './Swatch.tsx'
 import { boardSummary, swatchTag } from './text.ts'
+import { flightName } from './transition.ts'
 import './board.css'
 
 type Point = { x: number; y: number }
@@ -92,8 +93,13 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
     ? inProject.charts.map((chart): BoardItem => ({ kind: 'swatch', chart }))
     : boardItems(charts, projects, settings.boardView, current?.id ?? null)
   const toStack = items.some((i) => i.kind === 'stack' && i.current)
+  // Порядок листов в стопке при перелёте: текущая — сверху (иначе — порядок старого вида).
+  const flightOrder = items
+    .flatMap((i) => (i.kind === 'stack' ? i.charts.map((c, n) => `::view-transition-group(${flightName(c.id)}){z-index:${n + 1}}`) : []))
+    .join('')
   return (
     <main ref={root} className="board" aria-label={inProject?.project.name ?? 'Мои схемы'}>
+      {flightOrder && <style>{flightOrder}</style>}
       <header className="board-head">
         {inProject ? (
           <div className="board-title">
@@ -196,7 +202,7 @@ function Stack({ item, knitting, pinRef, onOpen }: StackProps) {
         <span
           key={chart.id}
           className="stack-sheet"
-          style={{ '--off': n - 1 - i, transform: `rotate(${((i === n - 1 ? -2 : 2.5) * flip).toFixed(1)}deg)` } as CSSProperties}
+          style={{ '--off': n - 1 - i, transform: `rotate(${((i === n - 1 ? -2 : 2.5) * flip).toFixed(1)}deg)`, viewTransitionName: flightName(chart.id) } as CSSProperties}
         >
           <Swatch layout={whole} color={ACCENTS[chart.accent].hex} texture={chart.texture} />
         </span>
@@ -229,7 +235,7 @@ function SwatchCard({ chart, title, current, knobRef, onOpen }: CardProps) {
     <button
       type="button"
       className="swatch"
-      style={{ ...accentVars(chart.accent), transform: `rotate(${layout.tilt.toFixed(2)}deg)` } as CSSProperties}
+      style={{ ...accentVars(chart.accent), transform: `rotate(${layout.tilt.toFixed(2)}deg)`, viewTransitionName: flightName(chart.id) } as CSSProperties}
       onClick={() => onOpen(chart.id)}
       aria-label={`${title}, ${tag.text}${layout.thread ? ', вяжу сейчас' : ''}`}
     >

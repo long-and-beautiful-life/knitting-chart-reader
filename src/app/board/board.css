@@ -68,3 +68,7 @@
   .stack { --k: min(1, calc(140 / (var(--w) + var(--step) * (var(--n) - 1)))); }
   .board-ball { position: fixed; }
 }
+
+/* перелёт образцов между видами (ROW-15): образец летит к своему листу; остальное — плавной сменой */
+::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
