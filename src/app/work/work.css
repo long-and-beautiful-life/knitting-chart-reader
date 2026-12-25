@@ -1,19 +1,53 @@
 /* Рабочий экран и схема. Лист схемы (.chart-sheet) — над зерном; у его предков не должно быть
    transform, opacity, filter, isolation или z-index (см. base.css). */
-.work { height: 100%; display: flex; }
-.work.port { flex-direction: column; }
-.work-chart { position: relative; flex: 1; min-width: 0; min-height: 0; }
-.work-side {
-  flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+.work { position: relative; height: 100%; overflow: hidden; }
+.work button { border: 0; background: none; padding: 0; color: inherit; }
+.work button:disabled { opacity: .35; cursor: default; }
+/* Без затухания: номер до «Перейти к ряду» (ROW-10) и клубок «Готово» — бледная надпись потеряла бы контраст. */
+.work .work-num:disabled, .work .work-ball:disabled { opacity: 1; }
+.work-chart { position: relative; min-width: 0; min-height: 0; }
+
+.work-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.work-title { color: var(--mustard-text); line-height: 1.45; padding-top: 4px; }
+.work-menu { font-size: 22px; line-height: 1; width: 44px; height: 44px; margin: -10px -12px 0 0; flex: none; }
+.work-num { display: grid; justify-items: start; text-align: left; }
+.work-lbl { letter-spacing: .2em; }
+.big-number { display: block; overflow: visible; }
+.work-stamp { display: block; animation: work-stamp .2s ease-out; transform-origin: 20% 60%; }
+@keyframes work-stamp { from { transform: scale(1.06); } to { transform: scale(1); } }
+.work-done-word { display: block; font-weight: 700; font-size: 44px; letter-spacing: -.02em; color: var(--accent); }
+.work-note { font-size: 15px; font-weight: 500; margin-top: 6px; min-height: 1.4em; }
+.work-acts { display: flex; align-items: flex-end; gap: 14px; }
+.work-back { display: grid; justify-items: center; gap: 4px; }
+.work-back .caps { font-size: 10.5px; letter-spacing: .14em; }
+.work-ball { display: block; border-radius: 50%; }
+.yarn-ball { display: block; overflow: visible; }
+.work-ball:active:not(:disabled) svg, .work-back:active:not(:disabled) svg { transform: scale(.96); }
+/* Нить поверх всего, кроме листов меню; касания не ловит. */
+.work-thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 5; }
+
+/* альбом: схема + колонка; колонка слева — зеркально */
+.work.land { display: flex; }
+.work.land.left { flex-direction: row-reverse; }
+.work.land .work-chart { flex: 1; }
+.work-col {
+  width: clamp(240px, 30vw, 320px); flex: none; display: flex; flex-direction: column;
   padding: calc(22px + var(--safe-t)) calc(22px + var(--safe-r)) calc(22px + var(--safe-b)) 26px;
 }
-.work.land .work-side { width: clamp(240px, 30vw, 320px); }
-.work.port .work-side { order: -1; flex-direction: row; flex-wrap: wrap; align-items: center; padding: calc(14px + var(--safe-t)) 18px 12px; }
-.work.port .work-chart { margin: 0 16px; }
-.work.port .work-acts { padding: 10px 22px calc(14px + var(--safe-b)); }
-.work-title { color: var(--mustard-text); line-height: 1.45; }
-.work-row { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -.02em; }
+.work.left .work-col { padding-left: calc(22px + var(--safe-l)); padding-right: 26px; }
+.work.land .work-number { margin-top: 22px; }
+.work.land .work-acts { margin-top: auto; }
+.work.left .work-acts { flex-direction: row-reverse; justify-content: flex-end; }
 
+/* портрет: шапка, номер, схема, клубок */
+.work.port { display: grid; grid-template-rows: auto auto 1fr auto; }
+.work.port .work-head { padding: calc(14px + var(--safe-t)) 18px 0; }
+.work.port .work-number { padding: 4px 18px 12px; }
+.work.port .work-note { font-size: 14px; margin-top: 2px; }
+.work.port .work-chart { margin: 0 16px; }
+.work.port .work-acts { justify-content: space-between; align-items: center; padding: 10px 22px calc(14px + var(--safe-b)); }
+
+/* схема */
 /* Лист схемы сам задаёт position (над зерном) — здесь только размер, без своего position. */
 .chart-view { width: 100%; height: 100%; overflow: hidden; touch-action: none; }
 .chart-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }

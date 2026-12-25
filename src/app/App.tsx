@@ -37,9 +37,10 @@ function Screens() {
           chart={current}
           project={library.projects.find((p) => p.id === current.projectId)}
           highlight={library.settings.highlight}
+          columnSide={library.settings.columnSide}
           onForward={libraryStore.forward}
           onBack={libraryStore.back}
-          onBoard={() => setView('board')}
+          onMenu={() => setView('board')}
         />
       ) : (
         <Board

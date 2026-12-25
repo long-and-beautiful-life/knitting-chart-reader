@@ -14,6 +14,8 @@ type Props = {
   highlight: Highlight
   /** Альбом: по умолчанию вся ширина схемы; портрет — читаемая клетка. */
   landscape: boolean
+  /** Нижний край мазка, px от верха схемы (сюда приходит нить от клубка); null — схема готова. */
+  onBand?: (bandY: number | null) => void
 }
 
 /**
@@ -25,7 +27,7 @@ type Placed = { layout: string; active: Active; view: View; animate: boolean; zo
 /** На сколько строк растягивается переход к затемнению в «Фокусе». */
 const FADE_ROWS = 5
 
-export function ChartView({ chart, highlight, landscape }: Props) {
+export function ChartView({ chart, highlight, landscape, onBand }: Props) {
   const cal = chart.calibration
   const { active } = chart
   const image = useChartImage(chart.imageId)
@@ -134,6 +136,13 @@ export function ChartView({ chart, highlight, landscape }: Props) {
   }
 
   const away = view !== null && isAway(cal, box, view, active)
+
+  // Нижний край мазка на экране — для нити. Линия под рядом рисуется на 2 px ниже строки (см. Layers).
+  const row = active === DONE ? null : rowBox(cal, active)
+  const bandY = view && row ? (row.top + row.height + 2) * view.s + view.ty : null
+  useLayoutEffect(() => {
+    onBand?.(bandY)
+  }, [bandY, onBand])
 
   return (
     <div

@@ -1,8 +1,15 @@
-// Рабочий экран: схема с мазком (ROW-7). Колонка с номером, клубком и нитью — ROW-8; здесь пока простая заготовка.
-import { DONE } from '../model/types.ts'
-import type { Chart, Highlight, Project } from '../model/types.ts'
-import { accentVars } from '../style/palette.ts'
+// Рабочий экран «шерстяной плакат»: альбом — схема и колонка сбоку (сторона настраивается), портрет — номер сверху,
+// клубок снизу. От клубка к мазку тянется нить. Овца-прогресс — ROW-9, меню и «Перейти к ряду» — ROW-10.
+import { useLayoutEffect, useRef, useState } from 'react'
+import { type Chart, type ColumnSide, DONE, type Highlight, type Project } from '../model/types.ts'
+import { ACCENTS, accentVars } from '../style/palette.ts'
+import { BackArrow } from './art/BackArrow.tsx'
+import { BigNumber } from './art/BigNumber.tsx'
+import { BallLabel, YarnBall } from './art/YarnBall.tsx'
 import { ChartView } from './ChartView.tsx'
+import { ballLabel, rowNote } from './labels.ts'
+import { Thread } from './Thread.tsx'
+import { type Point, type Rect, threadEnds, type ThreadLayout } from './thread.ts'
 import { useLandscape } from './useLandscape.ts'
 import './work.css'
 
@@ -10,39 +17,122 @@ type Props = {
   chart: Chart
   project?: Project
   highlight: Highlight
+  columnSide: ColumnSide
   onForward: () => void
   onBack: () => void
-  onBoard: () => void
+  /** Касание номера — «Перейти к ряду» (ROW-10). */
+  onJump?: () => void
+  /** До меню (ROW-10) кнопка ☰ ведёт прямо на доску. */
+  onMenu: () => void
 }
 
-export function WorkScreen({ chart, project, highlight, onForward, onBack, onBoard }: Props) {
+export function WorkScreen({ chart, project, highlight, columnSide, onForward, onBack, onJump, onMenu }: Props) {
   const landscape = useLandscape()
-  const acts = (
-    <div className="shell-actions work-acts">
-      <button type="button" onClick={onBack}>
-        Назад
-      </button>
-      <button type="button" onClick={onForward}>
-        Дальше
+  const layout: ThreadLayout = landscape ? columnSide : 'portrait'
+  const { active, calibration: cal } = chart
+  const done = active === DONE
+  const accent = ACCENTS[chart.accent]
+
+  const root = useRef<HTMLElement>(null)
+  const chartBox = useRef<HTMLDivElement>(null)
+  const ball = useRef<HTMLButtonElement>(null)
+  const [bandY, setBandY] = useState<number | null>(null)
+  const [spots, setSpots] = useState<{ chart: Rect; ball: Point } | null>(null)
+
+  // Где схема и клубок на экране. Меряем в колбэке ResizeObserver (он срабатывает и сразу при подписке, до отрисовки);
+  // переподписка на смену раскладки и схемы — места меняются без смены размеров (колонка слева/справа, перенос заголовка).
+  useLayoutEffect(() => {
+    const measure = () => {
+      const r = root.current!.getBoundingClientRect()
+      const c = chartBox.current!.getBoundingClientRect()
+      const b = ball.current!.getBoundingClientRect()
+      setSpots({
+        chart: { left: c.left - r.left, top: c.top - r.top, right: c.right - r.left, bottom: c.bottom - r.top },
+        ball: { x: b.left + b.width / 2 - r.left, y: b.top - r.top },
+      })
+    }
+    const ro = new ResizeObserver(measure)
+    for (const el of [root.current!, chartBox.current!, ball.current!]) ro.observe(el)
+    return () => ro.disconnect()
+  }, [layout, chart.id])
+
+  const ends = spots && threadEnds({ layout, ...spots, bandY })
+
+  const title = (
+    <div className="work-head">
+      <span className="caps work-title">{project ? `${project.name} · ${chart.name}` : chart.name}</span>
+      <button type="button" className="work-menu" onClick={onMenu} aria-label="Меню">
+        ☰
       </button>
     </div>
   )
+  const number = (
+    <div className="work-number">
+      <button
+        type="button"
+        className="work-num"
+        onClick={onJump}
+        disabled={!onJump}
+        aria-label={done ? 'Готово, перейти к ряду' : `Ряд ${active}, перейти к ряду`}
+      >
+        <span className="caps work-lbl">Ряд</span>
+        <span key={String(active)} className="work-stamp" data-testid="row">
+          {done ? (
+            <span className="work-done-word">Готово</span>
+          ) : (
+            <BigNumber value={String(active)} color={accent.hex} height={landscape ? 104 : 60} />
+          )}
+        </span>
+      </button>
+      <div className="work-note">{rowNote(cal, active)}</div>
+    </div>
+  )
+  const actions = (
+    <div className="work-acts">
+      <button type="button" className="work-back" onClick={onBack} disabled={active === cal.firstRow} aria-label="Назад">
+        <BackArrow size={landscape ? 56 : 52} />
+        <span className="caps">назад</span>
+      </button>
+      <button type="button" ref={ball} className="work-ball" onClick={onForward} disabled={done}
+        aria-label={done ? 'Готово' : `Дальше, ${ballLabel(cal, active)}`}
+      >
+        <YarnBall color={accent.ball} size={landscape ? 136 : 104}>
+          <BallLabel title={done ? 'ГОТОВО' : 'ДАЛЬШЕ'} sub={ballLabel(cal, active) || undefined} />
+        </YarnBall>
+      </button>
+    </div>
+  )
+  const chartView = (
+    <div ref={chartBox} className="work-chart">
+      <ChartView chart={chart} highlight={highlight} landscape={landscape} onBand={setBandY} />
+    </div>
+  )
+
   return (
-    <main className={`work ${landscape ? 'land' : 'port'}`} style={accentVars(chart.accent)} aria-label="Рабочий экран">
-      <div className="work-chart">
-        <ChartView chart={chart} highlight={highlight} landscape={landscape} />
-      </div>
-      <aside className="work-side">
-        <span className="caps work-title">{project ? `${project.name} · ${chart.name}` : chart.name}</span>
-        <h1 className="digits work-row" data-testid="row">
-          {chart.active === DONE ? 'готово' : `ряд ${chart.active}`}
-        </h1>
-        {landscape && acts}
-        <button type="button" onClick={onBoard}>
-          Мои схемы
-        </button>
-      </aside>
-      {!landscape && acts}
+    <main
+      ref={root}
+      className={`work ${landscape ? 'land' : 'port'} ${layout === 'left' ? 'left' : ''}`}
+      style={accentVars(chart.accent)}
+      aria-label="Рабочий экран"
+    >
+      {landscape ? (
+        <>
+          {chartView}
+          <aside className="work-col">
+            {title}
+            {number}
+            {actions}
+          </aside>
+        </>
+      ) : (
+        <>
+          {title}
+          {number}
+          {chartView}
+          {actions}
+        </>
+      )}
+      {ends && <Thread ends={ends} portrait={!landscape} color={accent.hex} />}
     </main>
   )
 }

@@ -3,6 +3,8 @@
 
 /** Неровный печатный край для крупных форм: номер, клубок, мазок, образцы, овца. Не для мелкого текста и картинки схемы. */
 export const ROUGH = 'url(#rl-rough)'
+/** Для тонких линий (нить): то же дрожание, но мягче — сильное смещение рвёт линию в 2–3 px на штрихи. */
+export const ROUGH_THIN = 'url(#rl-rough-thin)'
 const GRAIN = 'url(#rl-grain)'
 
 export function PaperDefs() {
@@ -13,6 +15,10 @@ export function PaperDefs() {
         <filter id="rl-rough" x="-5%" y="-20%" width="110%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" />
+        </filter>
+        <filter id="rl-rough-thin" x="-10%" y="-20%" width="120%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="1" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" />
         </filter>
         <filter id="rl-grain" x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" />
