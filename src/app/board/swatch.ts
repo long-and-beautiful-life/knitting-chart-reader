@@ -35,6 +35,8 @@ export function swatchLayout(chart: Chart, current: boolean): SwatchLayout {
   const [w, h] = SIZES[hash(chart.id + '#size') % SIZES.length]
   const tilt = ((hash(chart.id) % 1001) / 1000) * 2 * MAX_TILT - MAX_TILT
   const done = chart.active === DONE
+  // Неразмеченная — только набор на спице: вязать её ещё нельзя.
+  if (chart.calibration === null) return { w, h, tilt, knitH: 0, done: false, needle: true, thread: false }
   const knitH = done ? h : h * progress(chart.calibration, chart.active)
   return { w, h, tilt, knitH, done, needle: !done, thread: current && !done }
 }

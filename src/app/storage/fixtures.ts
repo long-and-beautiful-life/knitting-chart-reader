@@ -1,5 +1,5 @@
 // Тестовые данные хранилища: одно изделие, две схемы на калибровке motif5.
-import type { Calibration, Chart, Project, Settings } from '../model/types.ts'
+import type { Calibration, Chart, Project, ReadyChart, Settings } from '../model/types.ts'
 import { FORMAT_VERSION } from './library.ts'
 
 export const MOTIF5: Calibration = {
@@ -12,7 +12,7 @@ export const MOTIF5: Calibration = {
 
 export const SWEATER: Project = { id: 'p-sweater', name: 'Свитер с косами' }
 
-export const BACK: Chart = {
+export const BACK: ReadyChart = {
   id: 'c-back',
   name: 'Спинка',
   projectId: SWEATER.id,
@@ -24,7 +24,7 @@ export const BACK: Chart = {
   savedAt: '2026-12-23T10:00:00.000Z',
 }
 
-export const SLEEVE: Chart = { ...BACK, id: 'c-sleeve', name: 'Рукав', accent: 'blue', imageId: 'img-sleeve', active: 'done' }
+export const SLEEVE: ReadyChart = { ...BACK, id: 'c-sleeve', name: 'Рукав', accent: 'blue', imageId: 'img-sleeve', active: 'done' }
 
 export const SETTINGS: Settings = { highlight: 'ruler', columnSide: 'left', boardView: 'flat', lastChartId: BACK.id }
 
@@ -32,3 +32,6 @@ export const SETTINGS: Settings = { highlight: 'ruler', columnSide: 'left', boar
 export function stored(over: Record<string, unknown> = {}): Record<string, unknown> {
   return { version: FORMAT_VERSION, projects: [SWEATER], charts: [BACK, SLEEVE], settings: SETTINGS, ...over }
 }
+
+/** Только что загруженная, ещё не размеченная схема. */
+export const FRONT: Chart = { ...BACK, id: 'c-front', name: 'Перед', accent: 'pine', imageId: 'img-front', calibration: null, active: 0 }

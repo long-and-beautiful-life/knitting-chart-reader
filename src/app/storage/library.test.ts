@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '../model/types.ts'
-import { BACK, MOTIF5, SETTINGS, SLEEVE, stored, SWEATER } from './fixtures.ts'
+import { BACK, FRONT, MOTIF5, SETTINGS, SLEEVE, stored, SWEATER } from './fixtures.ts'
 import { parseLibrary } from './library.ts'
 
 const EMPTY = { projects: [], charts: [], settings: DEFAULT_SETTINGS }
@@ -100,5 +100,20 @@ describe('parseLibrary', () => {
   it('uses default settings when there are none', () => {
     const raw = JSON.stringify(stored({ settings: 'none' }))
     expect(parseLibrary(raw)).toMatchObject({ library: { settings: DEFAULT_SETTINGS }, damaged: true })
+  })
+
+  it('keeps a chart that is not calibrated yet', () => {
+    const raw = JSON.stringify(stored({ charts: [BACK, FRONT] }))
+    expect(parseLibrary(raw)).toMatchObject({ library: { charts: [BACK, FRONT] }, damaged: false })
+  })
+
+  it('drops an uncalibrated chart that claims progress', () => {
+    const raw = JSON.stringify(stored({ charts: [BACK, { ...FRONT, active: 5 }] }))
+    expect(parseLibrary(raw)).toMatchObject({ library: { charts: [BACK] }, damaged: true })
+  })
+
+  it('does not reopen an uncalibrated chart on launch', () => {
+    const raw = JSON.stringify(stored({ charts: [BACK, FRONT], settings: { ...SETTINGS, lastChartId: FRONT.id } }))
+    expect(parseLibrary(raw).library.settings.lastChartId).toBeNull()
   })
 })

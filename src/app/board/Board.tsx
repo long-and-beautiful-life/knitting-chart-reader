@@ -26,13 +26,14 @@ type Props = {
   onView: (view: BoardView) => void
   onOpenProject: (projectId: string) => void
   onUp: () => void
+  onNew: () => void
   /** Изделие, с доски которого вернулись, — на его стопку ставим фокус. */
   returnTo?: string | null
   /** Прокрутка главной доски между визитами (доска перемонтируется при каждой смене). */
   mainScroll?: { current: number }
 }
 
-export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp, returnTo, mainScroll }: Props) {
+export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp, onNew, returnTo, mainScroll }: Props) {
   const { charts, projects, settings } = library
   // Изделие пропало (удалили) — показываем главную доску.
   const inProject = projectId === undefined ? null : projectBoard(charts, projects, projectId)
@@ -144,8 +145,7 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
             />
           ),
         )}
-        {/* Загрузка схем — ROW-17; до неё кнопка неактивна. */}
-        <button type="button" className="board-new" disabled>
+        <button type="button" className="board-new" onClick={onNew}>
           <span aria-hidden>+</span>
           Новая схема
         </button>

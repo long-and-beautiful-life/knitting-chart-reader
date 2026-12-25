@@ -12,7 +12,8 @@ export function plural(n: number, one: string, few: string, many: string): strin
 
 /** Бирка образца: before + status + after; status — выделенная часть (номер или «готово»).
  *  Рядов — до последнего напечатанного. */
-export function swatchTag(cal: Calibration, active: Active): { before: string; status: string; after: string; text: string } {
+export function swatchTag(cal: Calibration | null, active: Active): { before: string; status: string; after: string; text: string } {
+  if (cal === null) return { before: '', status: 'не размечена', after: '', text: 'не размечена' }
   const rows = cal.lastRow
   const [before, status, after] =
     active === DONE ? ['', 'готово', ` · ${rows} ${plural(rows, 'ряд', 'ряда', 'рядов')}`] : ['ряд ', String(active), ` из ${rows}`]

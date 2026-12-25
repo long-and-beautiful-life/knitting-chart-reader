@@ -2,7 +2,7 @@
 // Порядок слоёв: тон «Прогресса» и мазок → картинка (умножение, значки читаются сквозь мазок) → затухание и нить.
 import { type PointerEvent, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import { rowBox } from '../model/rows.ts'
-import { type Active, type Chart, DONE, type Highlight } from '../model/types.ts'
+import { type Active, type ReadyChart, DONE, type Highlight } from '../model/types.ts'
 import { ACCENTS } from '../style/palette.ts'
 import { createGestures } from './gestures.ts'
 import { useChartImage } from './useChartImage.ts'
@@ -10,7 +10,7 @@ import { type Box, isAway, placeRow, scales, toggleZoom, type View, zoomAt } fro
 import { readZoom, writeZoom } from './zoomMemory.ts'
 
 type Props = {
-  chart: Chart
+  chart: ReadyChart
   highlight: Highlight
   /** Альбом: по умолчанию вся ширина схемы; портрет — читаемая клетка. */
   landscape: boolean
@@ -182,7 +182,7 @@ export function ChartView({ chart, highlight, landscape, onBand }: Props) {
 }
 
 /** Слои подсветки в координатах картинки. Под картинкой — тон и мазок, над ней — затухание и нить. */
-function Layers({ chart, highlight, part }: { chart: Chart; highlight: Highlight; part: 'under' | 'over' }) {
+function Layers({ chart, highlight, part }: { chart: ReadyChart; highlight: Highlight; part: 'under' | 'over' }) {
   const id = useId()
   const { calibration: cal, active } = chart
   const { width, height } = cal.image

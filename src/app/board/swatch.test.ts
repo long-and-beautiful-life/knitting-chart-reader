@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DONE } from '../model/types.ts'
-import { BACK, SLEEVE } from '../storage/fixtures.ts'
+import { BACK, FRONT, SLEEVE } from '../storage/fixtures.ts'
 import { swatchLayout } from './swatch.ts'
 
 const ids = Array.from({ length: 200 }, (_, i) => `chart-${i}`)
@@ -34,5 +34,10 @@ describe('swatchLayout', () => {
     expect(swatchLayout(BACK, true).thread).toBe(true)
     expect(swatchLayout(BACK, false).thread).toBe(false)
     expect(swatchLayout({ ...SLEEVE, active: DONE }, true).thread).toBe(false)
+  })
+
+  it('неразмеченная — только набор на спице, без нити', () => {
+    const l = swatchLayout(FRONT, true)
+    expect(l).toMatchObject({ knitH: 0, done: false, needle: true, thread: false })
   })
 })

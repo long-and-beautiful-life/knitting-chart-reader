@@ -36,7 +36,7 @@ export type Project = {
   name: string
 }
 
-/** Схема — картинка с калибровкой и своим прогрессом. */
+/** Схема — картинка с калибровкой и своим прогрессом. Только что загруженная ещё не размечена: calibration — null. */
 export type Chart = {
   id: ChartId
   /** Короткое название внутри изделия: «Спинка», «Рукав». */
@@ -46,11 +46,18 @@ export type Chart = {
   texture: Texture
   /** Ключ картинки в хранилище на устройстве. */
   imageId: string
-  calibration: Calibration
-  /** Активная строка или «готово». Истории и отмены нет — только она. */
+  calibration: Calibration | null
+  /** Активная строка или «готово». Истории и отмены нет — только она. У неразмеченной — 0. */
   active: Active
   /** Когда активная строка менялась в последний раз, ISO-строка. */
   savedAt: string
+}
+
+/** Размеченная схема: её можно вязать. */
+export type ReadyChart = Chart & { calibration: Calibration }
+
+export function isReady(chart: Chart): chart is ReadyChart {
+  return chart.calibration !== null
 }
 
 /** Подсветка ряда: соседние строки гаснут / провязанное приглушено / только мазок. */

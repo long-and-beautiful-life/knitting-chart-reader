@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BACK, SETTINGS, SLEEVE, stored } from './fixtures.ts'
+import { BACK, FRONT, SETTINGS, SLEEVE, stored, SWEATER } from './fixtures.ts'
 import { BACKUP_PREFIX, createLibraryStore, type KeyValue, STORAGE_KEY } from './store.ts'
 
 /** localStorage в памяти; «перезагрузка» — новое хранилище поверх того же объекта. */
@@ -167,5 +167,68 @@ describe('library store', () => {
     const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
     createLibraryStore(disk, NOW).setBoardView('byProject')
     expect(createLibraryStore(disk, NOW).getSnapshot().library.settings.boardView).toBe('byProject')
+  })
+})
+
+describe('adding a chart', () => {
+  const ids = () => {
+    let n = 0
+    return () => `id-${++n}`
+  }
+
+  it('adds an uncalibrated chart to an existing project and keeps it after a reload', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    const id = createLibraryStore(disk, NOW, ids()).addChart({ name: 'Перед', project: { id: SWEATER.id }, imageId: 'img-new' })
+
+    const { library } = createLibraryStore(disk, NOW).getSnapshot()
+    expect(library.projects).toEqual([SWEATER])
+    expect(library.charts.at(-1)).toMatchObject({
+      id,
+      name: 'Перед',
+      projectId: SWEATER.id,
+      imageId: 'img-new',
+      calibration: null,
+      active: 0,
+      savedAt: '2026-12-24T09:30:00.000Z',
+    })
+  })
+
+  it('creates a new project for the chart', () => {
+    const store = createLibraryStore(memory({ [STORAGE_KEY]: JSON.stringify(stored()) }), NOW, ids())
+    const id = store.addChart({ name: 'Наволочка', project: { name: 'Подушка' }, imageId: 'img-new' })
+    const { projects, charts } = store.getSnapshot().library
+    const pillow = projects.find((p) => p.name === 'Подушка')!
+    expect(pillow.id).not.toBe(id)
+    expect(charts.find((c) => c.id === id)?.projectId).toBe(pillow.id)
+  })
+
+  it('picks a colour and texture not used by the other charts', () => {
+    const store = createLibraryStore(memory({ [STORAGE_KEY]: JSON.stringify(stored()) }), NOW, ids())
+    for (let i = 0; i < 5; i++) store.addChart({ name: `Деталь ${i}`, project: { id: SWEATER.id }, imageId: `img-${i}` })
+    const charts = store.getSnapshot().library.charts
+    expect(new Set(charts.map((c) => c.accent)).size).toBe(charts.length)
+    expect(new Set(charts.map((c) => c.texture)).size).toBe(charts.length - 1) // у BACK и SLEEVE одна фактура
+  })
+
+  it('does not make the new chart current', () => {
+    const store = createLibraryStore(memory({ [STORAGE_KEY]: JSON.stringify(stored()) }), NOW, ids())
+    store.addChart({ name: 'Перед', project: { id: SWEATER.id }, imageId: 'img-new' })
+    expect(store.getSnapshot().library.settings.lastChartId).toBe(BACK.id)
+  })
+
+  it('rolls back and reports when the chart could not be written', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    const store = createLibraryStore(disk, NOW, ids())
+    disk.setItem = () => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    }
+    expect(store.addChart({ name: 'Перед', project: { name: 'Подушка' }, imageId: 'img-new' })).toBeNull()
+    expect(store.getSnapshot()).toMatchObject({ saveError: false, library: { projects: [SWEATER], charts: [BACK, SLEEVE] } })
+  })
+
+  it('does not open an uncalibrated chart', () => {
+    const store = createLibraryStore(memory({ [STORAGE_KEY]: JSON.stringify(stored({ charts: [BACK, SLEEVE, FRONT] })) }), NOW)
+    store.open(FRONT.id)
+    expect(store.getSnapshot().library.settings.lastChartId).toBe(BACK.id)
   })
 })

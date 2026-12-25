@@ -2,9 +2,11 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Board } from './board/Board.tsx'
 import { browserTransitionEnv, withTransition } from './board/transition.ts'
-import { DONE } from './model/types.ts'
-import { type NavAction, navigate, startView, type View } from './navigation.ts'
+import { DONE, isReady, type ReadyChart } from './model/types.ts'
+import { boardOf, type NavAction, navigate, startView, type View } from './navigation.ts'
 import { SaveError } from './SaveError.tsx'
+import { deleteImage, putImage } from './storage/images.ts'
+import { randomId } from './storage/store.ts'
 import { libraryStore, useLibrary } from './storage/useLibrary.ts'
 import { Grain, PaperDefs } from './style/PaperDefs.tsx'
 import { DoneScreen } from './work/DoneScreen.tsx'
@@ -14,6 +16,8 @@ import { Menu } from './work/sheets/Menu.tsx'
 import { useKeys } from './work/useKeys.ts'
 import { useWakeLock } from './work/useWakeLock.ts'
 import { wakeText } from './work/wakeLock.ts'
+import { CalibrateStub } from './upload/CalibrateStub.tsx'
+import { NewChartScreen } from './upload/NewChartScreen.tsx'
 import { WorkScreen } from './work/WorkScreen.tsx'
 
 // Страница сверки стиля, в основной бандл не входит.
@@ -40,7 +44,8 @@ function Screens() {
   const { library, saveError, savedAt } = useLibrary()
   const [view, setView] = useState<View>(() => startView(library.settings.lastChartId))
   const [sheet, setSheet] = useState<'menu' | 'jump' | null>(null)
-  const current = library.charts.find((c) => c.id === library.settings.lastChartId)
+  // Текущая — всегда размеченная: неразмеченная не открывается (store.open).
+  const current = library.charts.find((c): c is ReadyChart => c.id === library.settings.lastChartId && isReady(c))
   const project = current && library.projects.find((p) => p.id === current.projectId)
   const go = (action: NavAction) => setView((v) => navigate(v, action))
   // Откуда вернулись на главную доску — туда ставим фокус; где была прокрутка главной доски — туда и вернёмся.
@@ -48,8 +53,9 @@ function Screens() {
   const mainScroll = useRef(0)
   // Смена вида доски и нырок — с перелётом образцов: React применяет смену синхронно внутри перехода.
   const fly = (update: () => void) => withTransition(browserTransitionEnv(), () => flushSync(update))
-  // Изделие пропало (удалили) — доска изделия превращается в главную.
-  const boardProject = view.screen === 'project' && library.projects.some((p) => p.id === view.projectId) ? view.projectId : undefined
+  // Изделие пропало (удалили) — доска изделия превращается в главную. С формы и разметки «←» ведёт на их доску.
+  const boardView = boardOf(view)
+  const boardProject = boardView.screen === 'project' && library.projects.some((p) => p.id === boardView.projectId) ? boardView.projectId : undefined
   const working = view.screen === 'work' && current !== undefined
   // Клавиши — только на рабочем экране без листов и не в «готово»; экран не гаснет, пока открыта схема.
   useKeys(working && current.active !== DONE && sheet === null, libraryStore.forward, libraryStore.back)
@@ -59,8 +65,40 @@ function Screens() {
     go({ type: 'myCharts' })
   }
 
+  const calibrating = view.screen === 'calibrate' ? library.charts.find((c) => c.id === view.chartId) : undefined
+
   let screen
-  if (view.screen === 'work' && current && current.active === DONE) {
+  if (view.screen === 'new') {
+    screen = (
+      <NewChartScreen
+        projects={library.projects}
+        charts={library.charts}
+        projectId={view.back.screen === 'project' ? view.back.projectId : undefined}
+        onBack={() => go({ type: 'up' })}
+        onSave={async ({ name, project, file }) => {
+          // Сначала картинка: схема без картинки на доске не нужна.
+          const imageId = `img-${randomId()}`
+          await putImage(imageId, file)
+          const chartId = libraryStore.addChart({ name, project, imageId })
+          if (chartId === null) {
+            // Схема не записалась — картинка без схемы не нужна; форма покажет ошибку.
+            await deleteImage(imageId).catch(() => {})
+            throw new Error('chart not saved')
+          }
+          const projectId = libraryStore.getSnapshot().library.charts.find((c) => c.id === chartId)?.projectId
+          go({ type: 'calibrate', chartId, projectId })
+        }}
+      />
+    )
+  } else if (calibrating) {
+    screen = (
+      <CalibrateStub
+        chart={calibrating}
+        project={library.projects.find((p) => p.id === calibrating.projectId)}
+        onBack={() => go({ type: 'up' })}
+      />
+    )
+  } else if (view.screen === 'work' && current && current.active === DONE) {
     screen = <DoneScreen chart={current} project={project} onBack={libraryStore.back} onBoard={toBoard} />
   } else if (view.screen === 'work' && current) {
     screen = (
@@ -124,9 +162,12 @@ function Screens() {
           })
         }
         onOpen={(id) => {
+          // Неразмеченную — сначала разметить.
+          if (library.charts.find((c) => c.id === id)?.calibration === null) return go({ type: 'calibrate', chartId: id })
           libraryStore.open(id)
           go({ type: 'openChart' })
         }}
+        onNew={() => go({ type: 'newChart' })}
       />
     )
   }

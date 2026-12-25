@@ -21,6 +21,10 @@ describe('swatchTag', () => {
     expect(swatchTag({ ...MOTIF5, lastRow: 21 }, DONE).text).toBe('готово · 21 ряд')
     expect(swatchTag({ ...MOTIF5, lastRow: 3 }, DONE).text).toBe('готово · 3 ряда')
   })
+
+  it('неразмеченная — «не размечена»', () => {
+    expect(swatchTag(null, 0)).toEqual({ before: '', status: 'не размечена', after: '', text: 'не размечена' })
+  })
 })
 
 describe('boardSummary', () => {

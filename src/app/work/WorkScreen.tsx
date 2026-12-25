@@ -2,7 +2,7 @@
 // клубок снизу. От клубка к мазку тянется нить, овца показывает провязанное.
 import { useLayoutEffect, useRef, useState } from 'react'
 import { progress } from '../model/rows.ts'
-import { type Chart, type ColumnSide, DONE, type Highlight, type Project } from '../model/types.ts'
+import { type ReadyChart, type ColumnSide, DONE, type Highlight, type Project } from '../model/types.ts'
 import { ACCENTS, accentVars } from '../style/palette.ts'
 import { BackArrow } from './art/BackArrow.tsx'
 import { BigNumber } from './art/BigNumber.tsx'
@@ -16,7 +16,7 @@ import { useLandscape, useShortLandscape } from './useLandscape.ts'
 import './work.css'
 
 type Props = {
-  chart: Chart
+  chart: ReadyChart
   project?: Project
   highlight: Highlight
   columnSide: ColumnSide

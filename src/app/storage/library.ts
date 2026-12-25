@@ -39,7 +39,8 @@ export function parseLibrary(raw: string | null): Parsed {
   const projects = keep(data.projects, isProject)
   const projectIds = new Set(projects.items.map((p) => p.id))
   const charts = keep(data.charts, (c): c is Chart => isChart(c) && projectIds.has(c.projectId))
-  const settings = readSettings(data.settings, new Set(charts.items.map((c) => c.id)))
+  // Запуск открывает последнюю схему — только размеченную.
+  const settings = readSettings(data.settings, new Set(charts.items.filter((c) => c.calibration !== null).map((c) => c.id)))
   return {
     library: { projects: projects.items, charts: charts.items, settings: settings.value },
     damaged: projects.dropped || charts.dropped || settings.dropped,
@@ -98,9 +99,11 @@ function isChart(x: unknown): x is Chart {
     isText(x.imageId) &&
     isText(x.savedAt) &&
     !Number.isNaN(Date.parse(x.savedAt)) &&
-    isCalibration(x.calibration) &&
-    (x.active === DONE ||
-      (Number.isInteger(x.active) && normalizeRow(x.calibration, x.active as number) === x.active))
+    // Неразмеченная — без прогресса; размеченная — активная строка в сетке или «готово».
+    (x.calibration === null
+      ? x.active === 0
+      : isCalibration(x.calibration) &&
+        (x.active === DONE || (Number.isInteger(x.active) && normalizeRow(x.calibration, x.active as number) === x.active)))
   )
 }
 

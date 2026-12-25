@@ -1,12 +1,12 @@
 // «Деталь готова»: овца в целом свитере вместо рабочего экрана.
 import { useLayoutEffect, useRef } from 'react'
-import { type Chart, type Project } from '../model/types.ts'
+import { type ReadyChart, type Project } from '../model/types.ts'
 import { ACCENTS, accentVars } from '../style/palette.ts'
 import { Sheep } from './art/Sheep.tsx'
 import { chartTitle } from './labels.ts'
 import './work.css'
 
-type Props = { chart: Chart; project?: Project; onBack: () => void; onBoard: () => void }
+type Props = { chart: ReadyChart; project?: Project; onBack: () => void; onBoard: () => void }
 
 export function DoneScreen({ chart, project, onBack, onBoard }: Props) {
   const last = chart.calibration.lastRow

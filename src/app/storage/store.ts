@@ -1,6 +1,7 @@
 // Библиотека в памяти + сохранение на устройство при каждом изменении.
 import { back, forward, normalizeRow } from '../model/rows.ts'
-import type { Active, BoardView, Calibration, ColumnSide, Highlight, Settings } from '../model/types.ts'
+import { pickLook } from '../model/look.ts'
+import type { Active, BoardView, Calibration, Chart, ChartId, ColumnSide, Highlight, ProjectId, Settings } from '../model/types.ts'
 import { FORMAT_VERSION, type Library, parseLibrary } from './library.ts'
 
 /** Нужная часть localStorage; в тестах — подмена в памяти. */
@@ -15,7 +16,10 @@ export const BACKUP_PREFIX = 'rowline-damaged:'
  *  savedAt — когда данные последний раз успешно легли на устройство (ISO); до первой записи — самая свежая схема. */
 export type Snapshot = { library: Library; saveError: boolean; savedAt: string | null }
 
-export function createLibraryStore(storage: KeyValue, now: () => Date = () => new Date()) {
+/** Новая схема: имя, изделие — существующее (id) или новое (имя), ключ уже сохранённой картинки. */
+export type NewChart = { name: string; project: { id: ProjectId } | { name: string }; imageId: string }
+
+export function createLibraryStore(storage: KeyValue, now: () => Date = () => new Date(), newId: () => string = randomId) {
   const loaded = load(storage, now)
   let snapshot: Snapshot = { library: loaded, saveError: false, savedAt: newestSave(loaded) }
   const listeners = new Set<() => void>()
@@ -37,7 +41,7 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
   function move(step: (cal: Calibration, a: Active) => Active) {
     const { library } = snapshot
     const chart = library.charts.find((c) => c.id === library.settings.lastChartId)
-    if (!chart) return
+    if (!chart?.calibration) return
     const active = step(chart.calibration, chart.active)
     if (active === chart.active) return
     const moved = { ...chart, active, savedAt: now().toISOString() }
@@ -60,7 +64,8 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
     /** Открыть схему: с неё начнётся следующий запуск. */
     open(id: string) {
       const { library } = snapshot
-      if (!library.charts.some((c) => c.id === id)) return
+      // Неразмеченную вязать нельзя — она не становится текущей.
+      if (!library.charts.some((c) => c.id === id && c.calibration !== null)) return
       commit({ ...library, settings: { ...library.settings, lastChartId: id } })
     },
     forward: () => move(forward),
@@ -69,6 +74,28 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
     jump(n: number) {
       if (Number.isFinite(n)) move((cal) => normalizeRow(cal, n))
     },
+    /** Загруженная схема, ещё не размеченная; текущей не становится.
+     *  null — не записалась на устройство: тогда её нет и в памяти (иначе пропала бы после перезагрузки). */
+    addChart({ name, project, imageId }: NewChart): ChartId | null {
+      const before = snapshot
+      const { library } = snapshot
+      const projects = 'id' in project ? library.projects : [...library.projects, { id: newId(), name: project.name }]
+      const chart: Chart = {
+        id: newId(),
+        name,
+        projectId: 'id' in project ? project.id : projects.at(-1)!.id,
+        ...pickLook(library.charts),
+        imageId,
+        calibration: null,
+        active: 0,
+        savedAt: now().toISOString(),
+      }
+      commit({ ...library, projects, charts: [...library.charts, chart] })
+      if (!snapshot.saveError) return chart.id
+      snapshot = before
+      listeners.forEach((l) => l())
+      return null
+    },
     setHighlight: (h: Highlight) => setting('highlight', h),
     setColumnSide: (s: ColumnSide) => setting('columnSide', s),
     setBoardView: (v: BoardView) => setting('boardView', v),
@@ -76,6 +103,11 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
 }
 
 export type LibraryStore = ReturnType<typeof createLibraryStore>
+
+/** randomUUID есть только в защищённом контексте (https, localhost); по http с iPad в локальной сети — запасной вариант. */
+export function randomId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
 
 /** Время самой свежей записи среди схем — до первой записи в этом запуске. */
 function newestSave(library: Library): string | null {

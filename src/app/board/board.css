@@ -47,10 +47,12 @@
 
 .board-new {
   width: 150px; height: 140px; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center;
-  border: 1.6px dashed rgb(27 24 21 / .4); border-radius: 5px; font-size: 13px; font-weight: 600; opacity: .55; cursor: default;
+  border: 1.6px dashed rgb(27 24 21 / .45); border-radius: 5px; font-size: 13px; font-weight: 600; opacity: .75;
   transform: rotate(1.5deg);
 }
 .board-new span { font-size: 34px; font-weight: 400; line-height: 1; }
+.board-new:hover, .board-new:focus-visible { opacity: 1; }
+.board-new:focus-visible { outline: 2px solid var(--mustard); outline-offset: 6px; }
 
 .board-ball { position: absolute; z-index: 1; left: calc(30px + var(--safe-l)); bottom: calc(20px + var(--safe-b)); pointer-events: none; }
 .board-thread { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; overflow: visible; z-index: 0; }

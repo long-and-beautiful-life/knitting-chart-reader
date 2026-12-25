@@ -1,0 +1,55 @@
+/* «Новая схема» и разметка: полноэкранно, в стиле доски. Всё — под зерном, как на доске. */
+.upload {
+  position: relative; height: 100%; overflow: auto;
+  padding: calc(24px + var(--safe-t)) calc(34px + var(--safe-r)) calc(40px + var(--safe-b)) calc(34px + var(--safe-l));
+}
+.upload-head { display: grid; justify-items: start; gap: 2px; }
+.upload-head h1 { margin: 0; }
+.upload-body {
+  display: grid; grid-template-columns: minmax(200px, 340px) minmax(260px, 420px); gap: 44px; justify-content: center; align-items: start;
+  padding-top: 34px;
+}
+
+.upload-pic { display: grid; justify-items: center; gap: 10px; }
+.upload-pick {
+  position: relative; width: 100%; min-height: 260px; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center;
+  border: 1.6px dashed rgb(27 24 21 / .4); border-radius: 5px; font-size: 15px; font-weight: 600; cursor: pointer; transform: rotate(-1deg);
+}
+.upload-pick > span { font-size: 40px; font-weight: 400; line-height: 1; }
+.upload-pick small { font-size: 12px; font-weight: 500; opacity: .6; }
+.upload-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.upload-pick:focus-within { outline: 2px solid var(--mustard); outline-offset: 6px; }
+.upload-pick.has { border: 0; min-height: 0; display: block; }
+.upload-pick img, .upload-preview {
+  display: block; width: 100%; max-height: 62vh; object-fit: contain; background: var(--sheet); padding: 8px; border-radius: 3px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 6px 16px rgb(0 0 0 / .1);
+}
+.upload-preview { max-width: 340px; transform: rotate(-1deg); }
+.upload-pick-again { font-size: 10.5px; color: var(--mustard-text); }
+
+.upload-fields { display: grid; gap: 8px; }
+.upload-lbl { color: var(--mustard-text); margin: 10px 0 0; }
+.upload-input {
+  font: 600 24px/1.2 var(--sans); color: var(--ink); width: 100%; padding: 6px 2px;
+  background: transparent; border: 0; border-bottom: 2.5px solid var(--ink); border-radius: 0; outline: none; -webkit-user-select: text; user-select: text;
+}
+.upload-input::placeholder { color: rgb(27 24 21 / .3); }
+.upload-input:focus-visible { border-bottom-color: var(--mustard); }
+.upload-input[aria-invalid] { border-bottom-color: #c0392b; }
+.upload-hint, .upload-error, .upload-text { margin: 0; font-size: 13.5px; line-height: 1.45; }
+.upload-hint { opacity: .6; }
+.upload-text { font-size: 16px; }
+.upload-error { color: #b0301f; font-weight: 600; }
+.upload-projects { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.upload-projects button { min-height: 44px; padding: 6px 2px 4px; font-size: 16px; font-weight: 500; text-align: left; }
+.upload-projects button.on { font-weight: 700; }
+.upload-projects button.on span { background: linear-gradient(to top, transparent 2px, var(--mustard) 2px, var(--mustard) 10px, transparent 10px); }
+.upload-acts { display: grid; justify-items: end; gap: 10px; margin-top: 22px; }
+.upload .btn-pill { --accent: var(--ink); }
+
+@media (max-width: 640px) {
+  .upload { padding: calc(18px + var(--safe-t)) calc(16px + var(--safe-r)) calc(40px + var(--safe-b)) calc(16px + var(--safe-l)); }
+  .upload-body { grid-template-columns: 1fr; gap: 28px; padding-top: 22px; }
+  .upload-pick { min-height: 180px; }
+  .upload-acts { justify-items: stretch; }
+}
