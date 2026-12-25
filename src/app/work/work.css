@@ -1,10 +1,9 @@
 /* Рабочий экран и схема. Лист схемы (.chart-sheet) — над зерном; у его предков не должно быть
    transform, opacity, filter, isolation или z-index (см. base.css). */
 .work { position: relative; height: 100%; overflow: hidden; }
-.work button { border: 0; background: none; padding: 0; color: inherit; }
 .work button:disabled { opacity: .35; cursor: default; }
-/* Без затухания: номер до «Перейти к ряду» (ROW-10) и клубок «Готово» — бледная надпись потеряла бы контраст. */
-.work .work-num:disabled, .work .work-ball:disabled { opacity: 1; }
+/* Клубок «Готово» без затухания: бледная надпись потеряла бы контраст. */
+.work .work-ball:disabled { opacity: 1; }
 .work-chart { position: relative; min-width: 0; min-height: 0; }
 
 .work-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -73,3 +72,15 @@
   font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
   text-decoration-color: var(--accent); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .08);
 }
+
+/* «Деталь готова» */
+.done-screen {
+  height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  text-align: center; padding: calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b));
+}
+.done-screen .sheep { max-width: 80vw; height: auto; }
+.done-title { color: var(--mustard-text); margin-bottom: 8px; }
+.done-screen h1 { margin: 10px 0 0; font-size: 44px; font-weight: 700; letter-spacing: -.02em; color: var(--accent); }
+.done-screen p { margin: 0; font-size: 17px; }
+.done-acts { display: flex; gap: 14px; align-items: center; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+.done-screen h1:focus { outline: none; }

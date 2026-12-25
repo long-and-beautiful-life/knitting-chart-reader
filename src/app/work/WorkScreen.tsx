@@ -1,5 +1,5 @@
 // Рабочий экран «шерстяной плакат»: альбом — схема и колонка сбоку (сторона настраивается), портрет — номер сверху,
-// клубок снизу. От клубка к мазку тянется нить, овца показывает провязанное. Меню и «Перейти к ряду» — ROW-10.
+// клубок снизу. От клубка к мазку тянется нить, овца показывает провязанное.
 import { useLayoutEffect, useRef, useState } from 'react'
 import { progress } from '../model/rows.ts'
 import { type Chart, type ColumnSide, DONE, type Highlight, type Project } from '../model/types.ts'
@@ -9,7 +9,7 @@ import { BigNumber } from './art/BigNumber.tsx'
 import { Sheep } from './art/Sheep.tsx'
 import { BallLabel, YarnBall } from './art/YarnBall.tsx'
 import { ChartView } from './ChartView.tsx'
-import { ballLabel, progressLabel, rowNote } from './labels.ts'
+import { ballLabel, chartTitle, progressLabel, rowNote } from './labels.ts'
 import { Thread } from './Thread.tsx'
 import { type Point, type Rect, threadEnds, type ThreadLayout } from './thread.ts'
 import { useLandscape } from './useLandscape.ts'
@@ -22,9 +22,9 @@ type Props = {
   columnSide: ColumnSide
   onForward: () => void
   onBack: () => void
-  /** Касание номера — «Перейти к ряду» (ROW-10). */
-  onJump?: () => void
-  /** До меню (ROW-10) кнопка ☰ ведёт прямо на доску. */
+  /** Касание номера — «Перейти к ряду». */
+  onJump: () => void
+  /** Кнопка ☰ — меню. */
   onMenu: () => void
 }
 
@@ -62,7 +62,7 @@ export function WorkScreen({ chart, project, highlight, columnSide, onForward, o
 
   const title = (
     <div className="work-head">
-      <span className="caps work-title">{project ? `${project.name} · ${chart.name}` : chart.name}</span>
+      <span className="caps work-title">{chartTitle(chart, project)}</span>
       <button type="button" className="work-menu" onClick={onMenu} aria-label="Меню">
         ☰
       </button>
@@ -74,7 +74,6 @@ export function WorkScreen({ chart, project, highlight, columnSide, onForward, o
         type="button"
         className="work-num"
         onClick={onJump}
-        disabled={!onJump}
         aria-label={done ? 'Готово, перейти к ряду' : `Ряд ${active}, перейти к ряду`}
       >
         <span className="caps work-lbl">Ряд</span>

@@ -1,6 +1,6 @@
 // Библиотека в памяти + сохранение на устройство при каждом изменении.
-import { back, forward } from '../model/rows.ts'
-import type { Active, Calibration } from '../model/types.ts'
+import { back, forward, normalizeRow } from '../model/rows.ts'
+import type { Active, Calibration, ColumnSide, Highlight, Settings } from '../model/types.ts'
 import { FORMAT_VERSION, type Library, parseLibrary } from './library.ts'
 
 /** Нужная часть localStorage; в тестах — подмена в памяти. */
@@ -11,21 +11,25 @@ export const STORAGE_KEY = 'rowline'
  *  Ключ: префикс + время чтения; каждая копия своя, старые не затираются. */
 export const BACKUP_PREFIX = 'rowline-damaged:'
 
-/** saveError — последнее изменение не удалось записать на устройство (в памяти оно есть). */
-export type Snapshot = { library: Library; saveError: boolean }
+/** saveError — последнее изменение не удалось записать на устройство (в памяти оно есть).
+ *  savedAt — когда данные последний раз успешно легли на устройство (ISO); до первой записи — самая свежая схема. */
+export type Snapshot = { library: Library; saveError: boolean; savedAt: string | null }
 
 export function createLibraryStore(storage: KeyValue, now: () => Date = () => new Date()) {
-  let snapshot: Snapshot = { library: load(storage, now), saveError: false }
+  const loaded = load(storage, now)
+  let snapshot: Snapshot = { library: loaded, saveError: false, savedAt: newestSave(loaded) }
   const listeners = new Set<() => void>()
 
   function commit(library: Library) {
+    let { savedAt } = snapshot
     let saveError = false
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify({ version: FORMAT_VERSION, ...library }))
+      savedAt = now().toISOString()
     } catch {
       saveError = true
     }
-    snapshot = { library, saveError }
+    snapshot = { library, saveError, savedAt }
     listeners.forEach((l) => l())
   }
 
@@ -38,6 +42,13 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
     if (active === chart.active) return
     const moved = { ...chart, active, savedAt: now().toISOString() }
     commit({ ...library, charts: library.charts.map((c) => (c === chart ? moved : c)) })
+  }
+
+  /** Смена одной настройки; тот же выбор ничего не пишет. */
+  function setting<K extends 'highlight' | 'columnSide'>(key: K, value: Settings[K]) {
+    const { library } = snapshot
+    if (library.settings[key] === value) return
+    commit({ ...library, settings: { ...library.settings, [key]: value } })
   }
 
   return {
@@ -54,10 +65,23 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
     },
     forward: () => move(forward),
     back: () => move(back),
+    /** «Перейти к ряду»: изнаночный — к своей лицевой паре; работает и из «готово». */
+    jump(n: number) {
+      if (Number.isFinite(n)) move((cal) => normalizeRow(cal, n))
+    },
+    setHighlight: (h: Highlight) => setting('highlight', h),
+    setColumnSide: (s: ColumnSide) => setting('columnSide', s),
   }
 }
 
 export type LibraryStore = ReturnType<typeof createLibraryStore>
+
+/** Время самой свежей записи среди схем — до первой записи в этом запуске. */
+function newestSave(library: Library): string | null {
+  let newest: string | null = null
+  for (const { savedAt } of library.charts) if (newest === null || Date.parse(savedAt) > Date.parse(newest)) newest = savedAt
+  return newest
+}
 
 /** Читает библиотеку; повреждённый исходник откладывает в отдельную резервную копию. */
 function load(storage: KeyValue, now: () => Date): Library {

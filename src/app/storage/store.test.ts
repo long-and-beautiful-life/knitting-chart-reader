@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BACK, SLEEVE, stored } from './fixtures.ts'
+import { BACK, SETTINGS, SLEEVE, stored } from './fixtures.ts'
 import { BACKUP_PREFIX, createLibraryStore, type KeyValue, STORAGE_KEY } from './store.ts'
 
 /** localStorage в памяти; «перезагрузка» — новое хранилище поверх того же объекта. */
@@ -99,4 +99,68 @@ describe('library store', () => {
     store.open('c-gone')
     expect(store.getSnapshot().library.settings.lastChartId).toBe(BACK.id)
   })
+
+  it('keeps highlight mode and column side after a reload', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    const store = createLibraryStore(disk, NOW)
+    store.setHighlight('progress')
+    store.setColumnSide('right')
+
+    expect(createLibraryStore(disk, NOW).getSnapshot().library.settings).toMatchObject({ highlight: 'progress', columnSide: 'right' })
+  })
+
+  it('saves nothing when a setting is picked again', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    const store = createLibraryStore(disk, NOW)
+    const before = store.getSnapshot()
+    store.setHighlight(SETTINGS.highlight)
+    store.setColumnSide(SETTINGS.columnSide)
+    expect(store.getSnapshot()).toBe(before)
+  })
+
+  it('jumps to a row of the current chart and keeps it after a reload', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    createLibraryStore(disk, NOW).jump(151)
+
+    const back = createLibraryStore(disk, NOW).getSnapshot().library.charts.find((c) => c.id === BACK.id)
+    expect(back).toMatchObject({ active: 151, savedAt: '2026-12-24T09:30:00.000Z' })
+  })
+
+  it('jumps from a finished chart back into its rows, through the same pairing as the dialog', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored({ settings: { ...SETTINGS, lastChartId: SLEEVE.id } })) })
+    const store = createLibraryStore(disk, NOW)
+    store.jump(152)
+    expect(store.getSnapshot().library.charts.find((c) => c.id === SLEEVE.id)?.active).toBe(151)
+  })
+
+  it('tells when it last wrote to the device: the newest chart at start, then every successful save', () => {
+    const later = { ...SLEEVE, savedAt: '2026-12-23T12:00:00.000Z' }
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored({ charts: [BACK, later] })) })
+    let now = new Date('2026-12-24T09:30:00.000Z')
+    const store = createLibraryStore(disk, () => now)
+    expect(store.getSnapshot().savedAt).toBe('2026-12-23T12:00:00.000Z')
+
+    store.setHighlight('progress')
+    expect(store.getSnapshot().savedAt).toBe('2026-12-24T09:30:00.000Z')
+
+    now = new Date('2026-12-24T10:00:00.000Z')
+    disk.setItem = () => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    }
+    store.setColumnSide('right')
+    expect(store.getSnapshot()).toMatchObject({ saveError: true, savedAt: '2026-12-24T09:30:00.000Z' })
+  })
+
+  it('ignores a jump to a number that is not a number', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    const store = createLibraryStore(disk, NOW)
+    const before = store.getSnapshot()
+    store.jump(NaN)
+    expect(store.getSnapshot()).toBe(before)
+  })
+
+  it('has no save time on an empty library', () => {
+    expect(createLibraryStore(memory(), NOW).getSnapshot().savedAt).toBeNull()
+  })
 })
+
