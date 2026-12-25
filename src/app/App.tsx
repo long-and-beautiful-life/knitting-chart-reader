@@ -36,6 +36,7 @@ function Screens() {
         <WorkScreen
           chart={current}
           project={library.projects.find((p) => p.id === current.projectId)}
+          highlight={library.settings.highlight}
           onForward={libraryStore.forward}
           onBack={libraryStore.back}
           onBoard={() => setView('board')}

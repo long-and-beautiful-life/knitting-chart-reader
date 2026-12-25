@@ -1,0 +1,34 @@
+/* Рабочий экран и схема. Лист схемы (.chart-sheet) — над зерном; у его предков не должно быть
+   transform, opacity, filter, isolation или z-index (см. base.css). */
+.work { height: 100%; display: flex; }
+.work.port { flex-direction: column; }
+.work-chart { position: relative; flex: 1; min-width: 0; min-height: 0; }
+.work-side {
+  flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+  padding: calc(22px + var(--safe-t)) calc(22px + var(--safe-r)) calc(22px + var(--safe-b)) 26px;
+}
+.work.land .work-side { width: clamp(240px, 30vw, 320px); }
+.work.port .work-side { order: -1; flex-direction: row; flex-wrap: wrap; align-items: center; padding: calc(14px + var(--safe-t)) 18px 12px; }
+.work.port .work-chart { margin: 0 16px; }
+.work.port .work-acts { padding: 10px 22px calc(14px + var(--safe-b)); }
+.work-title { color: var(--mustard-text); line-height: 1.45; }
+.work-row { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -.02em; }
+
+/* Лист схемы сам задаёт position (над зерном) — здесь только размер, без своего position. */
+.chart-view { width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+.chart-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.chart-layer img, .chart-svg { position: absolute; inset: 0; display: block; pointer-events: none; overflow: visible; }
+/* Картинка умножается на мазок под ней: значки активного ряда читаются сквозь горчицу. */
+.chart-layer img { mix-blend-mode: multiply; }
+.chart-band { fill: var(--mustard); opacity: .85; }
+.chart-dim { fill: var(--sheet); fill-opacity: .8; }
+.chart-dim-stop.far { stop-color: var(--sheet); stop-opacity: .8; }
+.chart-dim-stop.near { stop-color: var(--sheet); stop-opacity: .35; }
+.chart-thread { stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.chart-missing { position: absolute; inset: 40% 0 auto; text-align: center; font-size: 40px; opacity: .6; }
+.chart-return {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) rotate(-1.5deg);
+  border: 0; padding: 9px 16px 10px; background: #fffaf0; color: var(--ink); border-radius: 3px;
+  font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+  text-decoration-color: var(--accent); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .08);
+}
