@@ -43,6 +43,13 @@
 .work.land .work-sheep { margin: 18px 0 0 -8px; }
 .work.land .work-acts { margin-top: auto; }
 .work.left .work-acts { flex-direction: row-reverse; justify-content: flex-end; }
+/* телефон боком: колонка шире по доле экрана и плотнее по вертикали */
+.work.compact .work-col {
+  width: clamp(200px, 34vw, 300px);
+  padding-top: calc(12px + var(--safe-t)); padding-bottom: calc(12px + var(--safe-b));
+}
+.work.compact .work-number { margin-top: 8px; }
+.work.compact .work-note { font-size: 13px; margin-top: 2px; }
 
 /* портрет: шапка, номер, схема, клубок */
 .work.port { display: grid; grid-template-rows: auto auto 1fr auto; }
