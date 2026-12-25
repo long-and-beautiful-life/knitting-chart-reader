@@ -109,7 +109,7 @@ function isChart(x: unknown): x is Chart {
 
 /** Калибровка, по которой ряды ложатся в сетку: целый шаг, ряды кратны шагу, сетка внутри картинки,
  *  строка не тоньше пикселя (иначе абсурдные номера заставили бы перебирать миллиарды рядов). */
-function isCalibration(x: unknown): x is Calibration {
+export function isCalibration(x: unknown): x is Calibration {
   if (!isRecord(x) || !isRecord(x.image) || !isRecord(x.grid)) return false
   const { image, grid, firstRow, lastRow, step } = x
   const numbers = [image.width, image.height, grid.left, grid.right, grid.top, grid.bottom, firstRow, lastRow, step]

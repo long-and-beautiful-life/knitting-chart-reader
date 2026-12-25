@@ -53,3 +53,42 @@
   .upload-pick { min-height: 180px; }
   .upload-acts { justify-items: stretch; }
 }
+
+/* Разметка: прокрутка схемы слева (на телефоне — сверху), шаги справа. */
+.calibrate { display: flex; flex-direction: column; overflow: hidden; }
+.calibrate-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; padding-top: 18px; }
+.calibrate-view { position: relative; min-height: 0; }
+.mark { position: relative; height: 100%; }
+.mark-scroll { height: 100%; overflow: auto; border-radius: 4px; box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 6px 16px rgb(0 0 0 / .1); outline: none; overscroll-behavior: contain; }
+.mark-scroll:focus-visible { outline: 2px solid var(--mustard); outline-offset: 3px; }
+.mark-image { position: relative; margin: 0 auto; }
+.mark-line { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--accent); pointer-events: none; z-index: var(--z-above-grain); }
+.mark-tag { position: absolute; right: 10px; bottom: 4px; font-size: 10px; color: var(--accent); background: var(--sheet); padding: 2px 6px; border-radius: 2px; }
+.calibrate-zoom { position: absolute; z-index: var(--z-above-grain); right: 10px; top: 10px; display: flex; gap: 2px; background: var(--sheet); border-radius: 999px; padding: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+.calibrate-zoom button { min-width: 44px; min-height: 36px; border-radius: 999px; font: 600 14px var(--digits); }
+.calibrate-zoom button.on { background: var(--ink); color: var(--cream); }
+.calibrate-panel { display: grid; align-content: start; gap: 8px; overflow-y: auto; padding-bottom: 8px; }
+.calibrate-panel h2 { margin: 0; font-size: 26px; }
+.calibrate-panel h2:focus { outline: none; }
+.calibrate-num {
+  font: 700 40px/1 var(--digits); color: var(--accent); width: 100%; padding: 4px 2px;
+  background: transparent; border: 0; border-bottom: 3px solid var(--accent); border-radius: 0; outline: none; -webkit-user-select: text; user-select: text;
+}
+.calibrate-num:focus-visible { border-bottom-width: 5px; }
+.calibrate-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.calibrate-check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+.calibrate-check small { display: block; font-size: 12.5px; font-weight: 500; opacity: .6; margin-top: 2px; }
+.calibrate-range { width: 100%; accent-color: var(--accent); min-height: 44px; }
+.calibrate-acts { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.calibrate .btn-pill { --accent: inherit; }
+
+@media (max-width: 760px) {
+  .calibrate { display: block; overflow: auto; }
+  .calibrate-body { grid-template-columns: 1fr; gap: 16px; }
+  .calibrate-view { height: 55dvh; }
+  .calibrate-panel { overflow: visible; }
+  .calibrate-panel h2 { font-size: 21px; }
+}
+/* Длинное «Изделие · Схема» на телефоне ужимается, а не уходит за край. */
+.upload-head h1 { max-width: 100%; }
+.upload-head .big-number { display: block; max-width: 100%; height: auto; }

@@ -47,6 +47,8 @@ type Props = {
   onHighlight: (h: Highlight) => void
   onColumnSide: (s: ColumnSide) => void
   onJump: () => void
+  /** Переразметка: сетка легла не так — отметить строки заново. */
+  onRecalibrate: () => void
   onBoard: () => void
   onClose: () => void
 }
@@ -68,6 +70,9 @@ export function Menu(p: Props) {
       <div className="sheet-links">
         <button type="button" onClick={p.onJump}>
           Перейти к ряду…
+        </button>
+        <button type="button" onClick={p.onRecalibrate}>
+          Переразметить схему…
         </button>
         <button type="button" onClick={p.onBoard}>
           Мои схемы

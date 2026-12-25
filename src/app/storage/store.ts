@@ -1,7 +1,7 @@
 // Библиотека в памяти + сохранение на устройство при каждом изменении.
 import { back, forward, normalizeRow } from '../model/rows.ts'
 import { pickLook } from '../model/look.ts'
-import type { Active, BoardView, Calibration, Chart, ChartId, ColumnSide, Highlight, ProjectId, Settings } from '../model/types.ts'
+import { type Active, type BoardView, type Calibration, type Chart, type ChartId, type ColumnSide, DONE, type Highlight, type ProjectId, type Settings } from '../model/types.ts'
 import { FORMAT_VERSION, type Library, parseLibrary } from './library.ts'
 
 /** Нужная часть localStorage; в тестах — подмена в памяти. */
@@ -95,6 +95,16 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
       snapshot = before
       listeners.forEach((l) => l())
       return null
+    },
+    /** Разметка: новая схема начинается с первого ряда; переразметка оставляет ряд, подогнав его к новой сетке. */
+    calibrate(id: ChartId, calibration: Calibration) {
+      const { library } = snapshot
+      const chart = library.charts.find((c) => c.id === id)
+      if (!chart) return
+      const active: Active =
+        chart.calibration === null ? calibration.firstRow : chart.active === DONE ? DONE : normalizeRow(calibration, chart.active)
+      const done = { ...chart, calibration, active, savedAt: now().toISOString() }
+      commit({ ...library, charts: library.charts.map((c) => (c === chart ? done : c)) })
     },
     setHighlight: (h: Highlight) => setting('highlight', h),
     setColumnSide: (s: ColumnSide) => setting('columnSide', s),

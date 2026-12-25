@@ -182,7 +182,7 @@ export function ChartView({ chart, highlight, landscape, onBand }: Props) {
 }
 
 /** Слои подсветки в координатах картинки. Под картинкой — тон и мазок, над ней — затухание и нить. */
-function Layers({ chart, highlight, part }: { chart: ReadyChart; highlight: Highlight; part: 'under' | 'over' }) {
+export function Layers({ chart, highlight, part }: { chart: ReadyChart; highlight: Highlight; part: 'under' | 'over' }) {
   const id = useId()
   const { calibration: cal, active } = chart
   const { width, height } = cal.image

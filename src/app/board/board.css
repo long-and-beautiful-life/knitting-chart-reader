@@ -5,9 +5,10 @@
   padding: calc(24px + var(--safe-t)) calc(34px + var(--safe-r)) calc(40px + var(--safe-b)) calc(34px + var(--safe-l));
 }
 .board-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.board-head h1 { margin: 0; }
+.board-head h1 { margin: 0; max-width: 100%; }
+.board-head .big-number { display: block; max-width: 100%; height: auto; }
+.board-title { display: grid; justify-items: start; gap: 2px; min-width: 0; max-width: 100%; }
 .board-side { display: grid; justify-items: end; gap: 8px; }
-.board-title { display: grid; justify-items: start; gap: 2px; }
 .board-up { min-height: 44px; font-size: 11px; color: var(--mustard-text); }
 .board-sum { color: var(--mustard-text); }
 .board-toggle { display: flex; gap: 14px; font-size: 14px; font-weight: 500; }

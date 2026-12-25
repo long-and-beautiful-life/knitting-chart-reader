@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BACK, FRONT, SETTINGS, SLEEVE, stored, SWEATER } from './fixtures.ts'
+import { BACK, FRONT, MOTIF5, SETTINGS, SLEEVE, stored, SWEATER } from './fixtures.ts'
 import { BACKUP_PREFIX, createLibraryStore, type KeyValue, STORAGE_KEY } from './store.ts'
 
 /** localStorage в памяти; «перезагрузка» — новое хранилище поверх того же объекта. */
@@ -230,5 +230,33 @@ describe('adding a chart', () => {
     const store = createLibraryStore(memory({ [STORAGE_KEY]: JSON.stringify(stored({ charts: [BACK, SLEEVE, FRONT] })) }), NOW)
     store.open(FRONT.id)
     expect(store.getSnapshot().library.settings.lastChartId).toBe(BACK.id)
+  })
+})
+
+describe('calibrating a chart', () => {
+  it('a new chart starts on its first row, opens and survives a reload', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored({ charts: [BACK, SLEEVE, FRONT] })) })
+    const store = createLibraryStore(disk, NOW)
+    store.calibrate(FRONT.id, MOTIF5)
+    store.open(FRONT.id)
+
+    const { library } = createLibraryStore(disk, NOW).getSnapshot()
+    expect(library.charts.find((c) => c.id === FRONT.id)).toMatchObject({ calibration: MOTIF5, active: 1, savedAt: '2026-12-24T09:30:00.000Z' })
+    expect(library.settings.lastChartId).toBe(FRONT.id)
+  })
+
+  it('recalibrating keeps the row, moved into the new grid', () => {
+    const store = createLibraryStore(memory({ [STORAGE_KEY]: JSON.stringify(stored()) }), NOW)
+    store.calibrate(BACK.id, { ...MOTIF5, lastRow: 101 })
+    expect(store.getSnapshot().library.charts.find((c) => c.id === BACK.id)?.active).toBe(101)
+    store.calibrate(SLEEVE.id, MOTIF5)
+    expect(store.getSnapshot().library.charts.find((c) => c.id === SLEEVE.id)?.active).toBe('done')
+  })
+
+  it('ignores an unknown chart', () => {
+    const store = createLibraryStore(memory({ [STORAGE_KEY]: JSON.stringify(stored()) }), NOW)
+    const before = store.getSnapshot()
+    store.calibrate('gone', MOTIF5)
+    expect(store.getSnapshot()).toBe(before)
   })
 })

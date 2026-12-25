@@ -16,7 +16,7 @@ import { Menu } from './work/sheets/Menu.tsx'
 import { useKeys } from './work/useKeys.ts'
 import { useWakeLock } from './work/useWakeLock.ts'
 import { wakeText } from './work/wakeLock.ts'
-import { CalibrateStub } from './upload/CalibrateStub.tsx'
+import { CalibrateScreen } from './upload/CalibrateScreen.tsx'
 import { NewChartScreen } from './upload/NewChartScreen.tsx'
 import { WorkScreen } from './work/WorkScreen.tsx'
 
@@ -92,10 +92,16 @@ function Screens() {
     )
   } else if (calibrating) {
     screen = (
-      <CalibrateStub
+      <CalibrateScreen
+        key={calibrating.id}
         chart={calibrating}
         project={library.projects.find((p) => p.id === calibrating.projectId)}
         onBack={() => go({ type: 'up' })}
+        onDone={(cal) => {
+          libraryStore.calibrate(calibrating.id, cal)
+          libraryStore.open(calibrating.id)
+          go({ type: 'openChart' })
+        }}
       />
     )
   } else if (view.screen === 'work' && current && current.active === DONE) {
@@ -125,6 +131,10 @@ function Screens() {
             onHighlight={libraryStore.setHighlight}
             onColumnSide={libraryStore.setColumnSide}
             onJump={() => setSheet('jump')}
+            onRecalibrate={() => {
+              setSheet(null)
+              go({ type: 'calibrate', chartId: current.id })
+            }}
             onBoard={toBoard}
             onClose={() => setSheet(null)}
           />
