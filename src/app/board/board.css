@@ -44,6 +44,9 @@
 .board-head-slot[data-stuck] .board-head-paper { opacity: 1; }
 .board-head-slot[data-stuck] h1 { height: 28px; }
 .board-head-slot[data-stuck] .board-meta { min-height: 0; max-height: 0; opacity: 0; visibility: hidden; overflow: hidden; transition-delay: 0s, 0s, 0s, .3s; }
+/* Вид доски переключается только наверху: с прокрученной доски перелёт образцов шёл бы мимо шапки. */
+.board-toggle { transition: opacity .2s ease-out, visibility 0s; }
+.board-head-slot[data-stuck] .board-toggle { opacity: 0; visibility: hidden; transition-delay: 0s, .2s; }
 .board-head-slot[data-stuck] .board-add { padding: 9px 18px; }
 /* Доска изделия: «← Мои схемы» и название — в одну строку, «Изменить» — только в развёрнутой шапке. */
 .board-head-slot[data-stuck] .board-title { display: flex; align-items: center; gap: 18px; }
@@ -110,6 +113,7 @@
   .board { --pad-l: calc(16px + var(--safe-l)); --pad-r: calc(16px + var(--safe-r)); --pad-t: 18px; padding-bottom: calc(60px + var(--safe-b)); }
   .board-head-slot[data-stuck] .board-head { gap: 4px 16px; }
   .board-head-slot[data-stuck] h1 { height: 24px; }
+  .board-head-slot[data-stuck] .board-toggle { display: none; }
   .board-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 22px; justify-items: center; }
   .swatch { max-width: 100%; }
   .swatch-art { width: min(100%, 150px); }
@@ -123,6 +127,10 @@
   /* стопка целиком — не шире образца на телефоне */
   .stack { --k: min(1, calc(140 / (var(--w) + var(--step) * (var(--n) - 1)))); }
 }
+
+/* Шапка — отдельным слоем перехода, выше образцов: при нырке в изделие с прокрученной доски они летят под полосой. */
+.board-head { view-transition-name: board-head; }
+::view-transition-group(board-head) { z-index: 1000; }
 
 /* перелёт образцов между видами (ROW-15): образец летит к своему листу; остальное — плавной сменой */
 ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
