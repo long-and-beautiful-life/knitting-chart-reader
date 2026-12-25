@@ -68,6 +68,7 @@
   .swatch-tag { right: -6px; font-size: 11px; white-space: normal; max-width: 150px; }
   .swatch-tag b { font-size: 12px; }
   .board-new { width: 130px; height: 120px; }
+  .board-side { justify-items: start; gap: 2px; }
   /* стопка целиком — не шире образца на телефоне */
   .stack { --k: min(1, calc(140 / (var(--w) + var(--step) * (var(--n) - 1)))); }
   .board-ball { position: fixed; }

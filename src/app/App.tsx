@@ -19,6 +19,7 @@ import { useWakeLock } from './work/useWakeLock.ts'
 import { wakeText } from './work/wakeLock.ts'
 import { ChartSheet } from './edit/ChartSheet.tsx'
 import { ProjectSheet } from './edit/ProjectSheet.tsx'
+import { BackupSheet } from './backup/BackupSheet.tsx'
 import { CalibrateScreen } from './upload/CalibrateScreen.tsx'
 import { NewChartScreen } from './upload/NewChartScreen.tsx'
 import { WorkScreen } from './work/WorkScreen.tsx'
@@ -46,7 +47,7 @@ export function App() {
 function Screens() {
   const { library, saveError, savedAt } = useLibrary()
   const [view, setView] = useState<View>(() => startView(library.settings.lastChartId))
-  const [sheet, setSheet] = useState<'menu' | 'jump' | 'chart' | 'project' | null>(null)
+  const [sheet, setSheet] = useState<'menu' | 'jump' | 'chart' | 'project' | 'backup' | null>(null)
   // Текущая — всегда размеченная: неразмеченная не открывается (store.open).
   const current = library.charts.find((c): c is ReadyChart => c.id === library.settings.lastChartId && isReady(c))
   const project = current && library.projects.find((p) => p.id === current.projectId)
@@ -216,8 +217,27 @@ function Screens() {
         }}
         onNew={() => go({ type: 'newChart' })}
         onEditProject={() => setSheet('project')}
+        onBackup={() => setSheet('backup')}
       />
     )
+    if (sheet === 'backup' && !boardProject) {
+      screen = (
+        <>
+          {screen}
+          <BackupSheet
+            library={library}
+            replace={libraryStore.replaceAll}
+            onRestored={() => {
+              setSheet(null)
+              mainScroll.current = 0
+              setReturnTo(null)
+              go({ type: 'myCharts' })
+            }}
+            onClose={() => setSheet(null)}
+          />
+        </>
+      )
+    }
     const editing = boardProject && library.projects.find((p) => p.id === boardProject)
     if (sheet === 'project' && editing) {
       const inside = library.charts.filter((c) => c.projectId === editing.id)

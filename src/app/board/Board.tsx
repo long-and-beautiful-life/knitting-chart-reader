@@ -30,13 +30,15 @@ type Props = {
   onNew: () => void
   /** Лист «Изделие» на доске изделия. */
   onEditProject: () => void
+  /** Лист «Резервная копия» с главной доски. */
+  onBackup: () => void
   /** Изделие, с доски которого вернулись, — на его стопку ставим фокус. */
   returnTo?: string | null
   /** Прокрутка главной доски между визитами (доска перемонтируется при каждой смене). */
   mainScroll?: { current: number }
 }
 
-export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp, onNew, onEditProject, returnTo, mainScroll }: Props) {
+export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp, onNew, onEditProject, onBackup, returnTo, mainScroll }: Props) {
   const { charts, projects, settings } = library
   // Изделие пропало (удалили) — показываем главную доску.
   const inProject = projectId === undefined ? null : projectBoard(charts, projects, projectId)
@@ -134,6 +136,11 @@ export function Board({ library, projectId, onOpen, onView, onOpenProject, onUp,
                 </button>
               ))}
             </div>
+          )}
+          {!inProject && (
+            <button type="button" className="caps board-up board-backup" onClick={onBackup}>
+              Резервная копия
+            </button>
           )}
         </div>
       </header>

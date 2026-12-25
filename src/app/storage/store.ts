@@ -152,6 +152,8 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
     },
     /** Изделие вместе со всеми схемами. */
     deleteProject: (id: ProjectId) => removeCharts((c) => c.projectId === id, id),
+    /** Восстановление из копии: всё прежнее заменяется. false — не записалось, осталось как было. */
+    replaceAll: (library: Library) => commitOrRollback(tidy(library)),
     setHighlight: (h: Highlight) => setting('highlight', h),
     setColumnSide: (s: ColumnSide) => setting('columnSide', s),
     setBoardView: (v: BoardView) => setting('boardView', v),

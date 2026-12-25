@@ -361,3 +361,24 @@ describe('editing and deleting', () => {
     expect(store.getSnapshot()).toBe(before)
   })
 })
+
+describe('restoring from a backup', () => {
+  it('replaces everything and keeps it after a reload', () => {
+    const d = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    const PILLOW = { id: 'p-pillow', name: 'Подушка' }
+    const restored = { projects: [PILLOW], charts: [{ ...FRONT, projectId: PILLOW.id }], settings: { ...SETTINGS, lastChartId: null } }
+    expect(createLibraryStore(d, NOW).replaceAll(restored)).toBe(true)
+    expect(createLibraryStore(d, NOW).getSnapshot().library).toEqual(restored)
+  })
+
+  it('a restore that could not be written leaves everything as it was', () => {
+    const d = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    const store = createLibraryStore(d, NOW)
+    const before = store.getSnapshot().library
+    d.setItem = () => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    }
+    expect(store.replaceAll({ projects: [], charts: [], settings: SETTINGS })).toBe(false)
+    expect(store.getSnapshot().library).toEqual(before)
+  })
+})
