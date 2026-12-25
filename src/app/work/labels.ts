@@ -19,7 +19,8 @@ export function rowNote(cal: Calibration, active: Active): string {
 
 /** Название схемы с изделием — шапка рабочего экрана, меню, «Деталь готова». */
 export function chartTitle(chart: Chart, project?: Project): string {
-  return project ? `${project.name} · ${chart.name}` : chart.name
+  // Схема, названная как изделие («Шарф» в «Шарфе»), — одно слово, без повтора.
+  return project && project.name !== chart.name ? `${project.name} · ${chart.name}` : chart.name
 }
 
 /** Подпись под овцой. В схеме без изнаночных пар единица — ряд. */

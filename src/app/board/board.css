@@ -6,7 +6,11 @@
 }
 .board-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .board-head h1 { margin: 0; }
+.board-side { display: grid; justify-items: end; gap: 8px; }
 .board-sum { color: var(--mustard-text); }
+.board-toggle { display: flex; gap: 14px; font-size: 14px; font-weight: 500; }
+.board-toggle button { min-height: 44px; padding: 0 2px; }
+.board-toggle button.on { font-weight: 700; background: linear-gradient(to top, transparent 12px, var(--mustard) 12px, var(--mustard) 19px, transparent 19px); }
 .board-grid { display: flex; flex-wrap: wrap; gap: 46px 44px; align-items: center; justify-content: center; padding: 34px 0 20px; }
 .board-head, .board-grid { position: relative; z-index: 1; }
 
@@ -25,6 +29,19 @@
 .swatch-tag i { font-style: normal; opacity: .75; }
 .swatch-tag em { font-style: normal; font-weight: 700; color: var(--accent); }
 .swatch:focus-visible { outline: 2px solid var(--mustard); outline-offset: 6px; }
+
+/* стопка: образцы лежат друг на друге со сдвигом, сверху булавка; бирка — имя изделия */
+.stack {
+  --k: 1; position: relative; margin-bottom: 26px;
+  width: calc((var(--w) + var(--step) * (var(--n) - 1)) * var(--k) * 1px);
+  height: calc((var(--h) + var(--step) * (var(--n) - 1)) * var(--k) * 1px);
+}
+.stack-sheet { position: absolute; left: calc(var(--off) * var(--step) * var(--k) * 1px); top: calc(var(--off) * var(--step) * var(--k) * 1px); }
+.stack-sheet .swatch-art { width: calc(var(--w) * var(--k) * 1px); height: auto; }
+.stack-pin { position: absolute; top: -12px; z-index: 1; left: calc(var(--w) * var(--k) * .5px - 15px); }
+.pin { display: block; overflow: visible; }
+.stack-tag { bottom: -26px; }
+.stack-tag b { font-size: 15px; }
 
 .board-new {
   width: 150px; height: 140px; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center;
@@ -45,5 +62,7 @@
   .swatch-tag { right: -6px; font-size: 11px; white-space: normal; max-width: 150px; }
   .swatch-tag b { font-size: 12px; }
   .board-new { width: 130px; height: 120px; }
+  /* стопка целиком — не шире образца на телефоне */
+  .stack { --k: min(1, calc(140 / (var(--w) + var(--step) * (var(--n) - 1)))); }
   .board-ball { position: fixed; }
 }

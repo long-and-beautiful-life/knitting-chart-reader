@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { type Calibration, DONE } from '../model/types.ts'
-import { ballLabel, progressLabel, rowNote } from './labels.ts'
+import { ballLabel, chartTitle, progressLabel, rowNote } from './labels.ts'
 
 const MOTIF5: Calibration = {
   image: { width: 1122, height: 2648 },
@@ -56,5 +56,14 @@ describe('progressLabel', () => {
   })
   it('без изнаночных пар считает ряды', () => {
     expect(progressLabel(EVERY_ROW, 11)).toBe('связано 10 из 40 рядов')
+  })
+})
+
+describe('chartTitle', () => {
+  const chart = { name: 'Спинка' } as Parameters<typeof chartTitle>[0]
+  it('«Изделие · Схема»; без изделия или при одинаковом имени — только схема', () => {
+    expect(chartTitle(chart, { id: 'p', name: 'Свитер' })).toBe('Свитер · Спинка')
+    expect(chartTitle(chart)).toBe('Спинка')
+    expect(chartTitle({ ...chart, name: 'Шарф' }, { id: 'p', name: 'Шарф' })).toBe('Шарф')
   })
 })

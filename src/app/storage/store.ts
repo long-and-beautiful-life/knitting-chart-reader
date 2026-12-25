@@ -1,6 +1,6 @@
 // Библиотека в памяти + сохранение на устройство при каждом изменении.
 import { back, forward, normalizeRow } from '../model/rows.ts'
-import type { Active, Calibration, ColumnSide, Highlight, Settings } from '../model/types.ts'
+import type { Active, BoardView, Calibration, ColumnSide, Highlight, Settings } from '../model/types.ts'
 import { FORMAT_VERSION, type Library, parseLibrary } from './library.ts'
 
 /** Нужная часть localStorage; в тестах — подмена в памяти. */
@@ -45,7 +45,7 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
   }
 
   /** Смена одной настройки; тот же выбор ничего не пишет. */
-  function setting<K extends 'highlight' | 'columnSide'>(key: K, value: Settings[K]) {
+  function setting<K extends 'highlight' | 'columnSide' | 'boardView'>(key: K, value: Settings[K]) {
     const { library } = snapshot
     if (library.settings[key] === value) return
     commit({ ...library, settings: { ...library.settings, [key]: value } })
@@ -71,6 +71,7 @@ export function createLibraryStore(storage: KeyValue, now: () => Date = () => ne
     },
     setHighlight: (h: Highlight) => setting('highlight', h),
     setColumnSide: (s: ColumnSide) => setting('columnSide', s),
+    setBoardView: (v: BoardView) => setting('boardView', v),
   }
 }
 

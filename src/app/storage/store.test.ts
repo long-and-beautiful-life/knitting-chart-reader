@@ -162,5 +162,10 @@ describe('library store', () => {
   it('has no save time on an empty library', () => {
     expect(createLibraryStore(memory(), NOW).getSnapshot().savedAt).toBeNull()
   })
-})
 
+  it('keeps the board view after a reload', () => {
+    const disk = memory({ [STORAGE_KEY]: JSON.stringify(stored()) })
+    createLibraryStore(disk, NOW).setBoardView('byProject')
+    expect(createLibraryStore(disk, NOW).getSnapshot().library.settings.boardView).toBe('byProject')
+  })
+})

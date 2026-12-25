@@ -96,6 +96,7 @@ function Screens() {
     screen = (
       <Board
         library={library}
+        onView={libraryStore.setBoardView}
         onOpen={(id) => {
           libraryStore.open(id)
           setView('work')

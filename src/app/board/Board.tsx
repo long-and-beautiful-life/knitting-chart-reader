@@ -1,12 +1,15 @@
-// Доска «Мои схемы»: каждая схема — вязаный образец с биркой. Нить тянется от клубка в углу к спице текущей схемы.
+// Доска «Мои схемы»: по изделиям (стопки под булавкой и одиночные образцы) или плоско — каждая схема образцом с биркой.
+// Нить тянется от клубка в углу к спице текущей схемы или к булавке её стопки.
 import { type CSSProperties, type Ref, useLayoutEffect, useRef, useState } from 'react'
-import { type Chart, DONE } from '../model/types.ts'
+import { type BoardView, type Chart, DONE } from '../model/types.ts'
 import type { Library } from '../storage/library.ts'
 import { ACCENTS, accentVars, INK } from '../style/palette.ts'
 import { ROUGH_THIN } from '../style/PaperDefs.tsx'
 import { chartTitle } from '../work/labels.ts'
 import { BigNumber } from '../work/art/BigNumber.tsx'
 import { YarnBall } from '../work/art/YarnBall.tsx'
+import { type BoardItem, boardItems, stackTag } from './groups.ts'
+import { Pin } from './Pin.tsx'
 import { swatchLayout } from './swatch.ts'
 import { Swatch } from './Swatch.tsx'
 import { boardSummary, swatchTag } from './text.ts'
@@ -14,7 +17,9 @@ import './board.css'
 
 type Point = { x: number; y: number }
 
-export function Board({ library, onOpen }: { library: Library; onOpen: (chartId: string) => void }) {
+type Props = { library: Library; onOpen: (chartId: string) => void; onView: (view: BoardView) => void }
+
+export function Board({ library, onOpen, onView }: Props) {
   const { charts, projects, settings } = library
   const current = charts.find((c) => c.id === settings.lastChartId)
   // «Вяжу сейчас»: текущая и неготовая — только тогда подпись, клубок в углу и нить.
@@ -46,29 +51,44 @@ export function Board({ library, onOpen }: { library: Library; onOpen: (chartId:
       ro.disconnect()
       el.removeEventListener('scroll', measure)
     }
-  }, [charts, current?.id])
+  }, [charts, current?.id, settings.boardView])
 
   const accent = knitting ? ACCENTS[knitting.accent].hex : INK
+  const items = boardItems(charts, projects, settings.boardView, current?.id ?? null)
+  const toStack = items.some((i) => i.kind === 'stack' && i.current)
   return (
     <main ref={root} className="board" aria-label="Мои схемы">
       <header className="board-head">
         <h1 aria-label="Мои схемы">
           <BigNumber value="Мои схемы" color={INK} height={44} />
         </h1>
-        <span className="caps board-sum">{boardSummary(charts)}</span>
+        <div className="board-side">
+          <span className="caps board-sum">{boardSummary(charts)}</span>
+          <div className="board-toggle" role="group" aria-label="Вид доски">
+            {VIEWS.map((v) => (
+              <button key={v.key} type="button" className={settings.boardView === v.key ? 'on' : ''} aria-pressed={settings.boardView === v.key} onClick={() => onView(v.key)}>
+                {v.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </header>
 
       <div className="board-grid">
-        {charts.map((chart) => (
-          <SwatchCard
-            key={chart.id}
-            chart={chart}
-            title={chartTitle(chart, projects.find((p) => p.id === chart.projectId))}
-            current={chart.id === current?.id}
-            knobRef={knob}
-            onOpen={onOpen}
-          />
-        ))}
+        {items.map((item) =>
+          item.kind === 'stack' ? (
+            <Stack key={`p:${item.project.id}`} item={item} knitting={item.current && knitting !== undefined} pinRef={knob} />
+          ) : (
+            <SwatchCard
+              key={`c:${item.chart.id}`}
+              chart={item.chart}
+              title={chartTitle(item.chart, projects.find((p) => p.id === item.chart.projectId))}
+              current={item.chart.id === current?.id}
+              knobRef={knob}
+              onOpen={onOpen}
+            />
+          ),
+        )}
         {/* Загрузка схем — ROW-17; до неё кнопка неактивна. */}
         <button type="button" className="board-new" disabled>
           <span aria-hidden>+</span>
@@ -83,16 +103,68 @@ export function Board({ library, onOpen }: { library: Library; onOpen: (chartId:
       )}
       {ends && (
         <svg className="board-thread" style={{ height: ends.height }} aria-hidden>
-          <path d={threadPath(ends.from, ends.to)} fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" filter={ROUGH_THIN} />
+          <path d={threadPath(ends.from, ends.to, toStack)} fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" filter={ROUGH_THIN} />
         </svg>
       )}
     </main>
   )
 }
 
-function threadPath(f: Point, t: Point): string {
+const VIEWS: { key: BoardView; label: string }[] = [
+  { key: 'byProject', label: 'По изделиям' },
+  { key: 'flat', label: 'Плоско' },
+]
+
+/** Сдвиг каждого следующего образца в стопке, px. */
+const STACK_STEP = 9
+
+/** Стопка схем одного изделия под булавкой. Образцы целые, текущая сверху. До доски изделия (ROW-14) не нажимается. */
+function Stack({ item, knitting, pinRef }: { item: Extract<BoardItem, { kind: 'stack' }>; knitting: boolean; pinRef: Ref<SVGCircleElement> }) {
+  const top = item.charts.at(-1)!
+  const base = swatchLayout(top, false)
+  const whole = { ...base, knitH: base.h, done: true, needle: false, thread: false }
+  const n = item.charts.length
+  const tag = stackTag(item.project, n)
+  const flip = base.tilt < 0 ? -1 : 1
+  return (
+    <div
+      className="stack"
+      role="group"
+      aria-label={`${tag.title}, ${tag.text}${knitting ? ', вяжу сейчас' : ''}`}
+      // Размеры — числами в CSS-переменных: на телефоне стопка ужимается целиком (--k в board.css).
+      style={{ ...accentVars(top.accent), '--w': base.w, '--h': base.h, '--n': n, '--step': STACK_STEP } as CSSProperties}
+    >
+      {knitting && (
+        <span className="caps swatch-now" aria-hidden>
+          вяжу сейчас
+        </span>
+      )}
+      {item.charts.map((chart, i) => (
+        <div
+          key={chart.id}
+          className="stack-sheet"
+          style={{ '--off': n - 1 - i, transform: `rotate(${((i === n - 1 ? -2 : 2.5) * flip).toFixed(1)}deg)` } as CSSProperties}
+        >
+          <Swatch layout={whole} color={ACCENTS[chart.accent].hex} texture={chart.texture} />
+        </div>
+      ))}
+      <div className="stack-pin">
+        <Pin headRef={knitting ? pinRef : undefined} />
+      </div>
+      <span className="swatch-tag stack-tag" aria-hidden style={{ transform: `rotate(${(-2 * flip).toFixed(1)}deg)` }}>
+        <b>{tag.title}</b>
+        <i>{tag.text}</i>
+      </span>
+    </div>
+  )
+}
+
+/** К спице нить подходит снизу слева; к булавке стопки — сверху, по полю, чтобы не прятаться под образцами. */
+function threadPath(f: Point, t: Point, fromAbove: boolean): string {
   const p = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`
-  return `M${p(f.x, f.y)} C${p(f.x + 40, f.y - 90)}, ${p(t.x - 70, t.y + 80)}, ${p(t.x, t.y)}`
+  const c1 = fromAbove ? p(f.x - 10, t.y - 120) : p(f.x + 40, f.y - 90)
+  const c2 = fromAbove ? p(t.x - 70, t.y - 90) : p(t.x - 70, t.y + 80)
+  return `M${p(f.x, f.y)} C${c1}, ${c2}, ${p(t.x, t.y)}`
 }
 
 type CardProps = { chart: Chart; title: string; current: boolean; knobRef: Ref<SVGCircleElement>; onOpen: (id: string) => void }
