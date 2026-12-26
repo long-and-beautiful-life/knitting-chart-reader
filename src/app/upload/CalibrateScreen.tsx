@@ -55,11 +55,11 @@ export function CalibrateScreen({ chart, project, onBack, onEdit, onDone }: Prop
     <main className="upload calibrate" aria-label={`Разметка: ${title}`} style={accentVars(chart.accent) as CSSProperties}>
       <header className="upload-head">
         <div className="head-links">
-          <button type="button" className="caps board-up" onClick={onBack}>
+          <button type="button" className="btn-up" onClick={onBack}>
             ← Мои схемы
           </button>
-          <button type="button" className="caps board-up" onClick={onEdit}>
-            Схема…
+          <button type="button" className="btn-link" onClick={onEdit}>
+            Изменить схему…
           </button>
         </div>
         <h1 aria-label={title}>

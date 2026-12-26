@@ -1,6 +1,8 @@
 // «Новая схема»: картинка с устройства (на iPad — Файлы и Фото), короткое название, изделие.
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import type { Chart, Project, ProjectId } from '../model/types.ts'
+import { ROUGH } from '../style/PaperDefs.tsx'
+import { ChartSample } from '../work/art/ChartSample.tsx'
 import { INK } from '../style/palette.ts'
 import { BigNumber } from '../work/art/BigNumber.tsx'
 import { checkImageFile, decodeImage, IMAGE_TYPES } from './file.ts'
@@ -78,9 +80,9 @@ export function NewChartScreen({ projects, charts, projectId, onBack, onSave }: 
   }
 
   return (
-    <main className="upload" aria-label="Новая схема">
+    <main className="upload new-chart" aria-label="Новая схема">
       <header className="upload-head">
-        <button type="button" className="caps board-up" onClick={onBack} disabled={saving}>
+        <button type="button" className="btn-up" onClick={onBack} disabled={saving}>
           ← Мои схемы
         </button>
         <h1 aria-label="Новая схема">
@@ -89,6 +91,9 @@ export function NewChartScreen({ projects, charts, projectId, onBack, onSave }: 
       </header>
 
       <form className="upload-body" onSubmit={submit} noValidate>
+        <svg className="upload-paper" preserveAspectRatio="none" aria-hidden>
+          <rect width="100%" height="100%" fill="var(--sheet)" filter={ROUGH} />
+        </svg>
         <div className="upload-pic">
           <label className={`upload-pick${picked ? ' has' : ''}`}>
             <input
@@ -105,13 +110,13 @@ export function NewChartScreen({ projects, charts, projectId, onBack, onSave }: 
               <img src={picked.url} alt="Выбранная схема" style={{ aspectRatio: `${picked.width} / ${picked.height}` }} />
             ) : (
               <>
-                <span aria-hidden>+</span>
-                Выбрать картинку
+                <ChartSample mode="ruler" />
+                + Выбрать картинку
                 <small>PNG или JPEG</small>
               </>
             )}
           </label>
-          {picked && <span className="upload-pick-again caps">Другая картинка — касанием</span>}
+          {picked && <span className="upload-pick-again">Другая картинка — касанием</span>}
           {imageError && (
             <p id={`${id}-img`} className="upload-error" role="alert">
               {imageError}
@@ -135,7 +140,7 @@ export function NewChartScreen({ projects, charts, projectId, onBack, onSave }: 
             onChange={(e) => setName(e.target.value)}
           />
           <p id={`${id}-name-msg`} className={errors.name ? 'upload-error' : 'upload-hint'}>
-            {errors.name ?? 'Коротко: «Спинка», «Рукав», «Перед»'}
+            {errors.name ?? 'Укажите деталь, например рукав или воротник.'}
           </p>
 
           <ProjectPicker projects={projects} value={project} error={errors.project} onChange={setProject} />

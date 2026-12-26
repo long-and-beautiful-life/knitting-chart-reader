@@ -1,7 +1,7 @@
 /* Листы «Схема» и «Изделие»: поля как в форме «Новая схема» (upload.css), действия внизу. */
 .edit-form, .edit-confirm { display: grid; gap: 8px; }
-.edit-confirm p { margin: 4px 0; font-size: 16px; line-height: 1.45; }
+.edit-confirm p { margin: 4px 0; font-size: var(--type-body); line-height: 1.45; }
 .edit-acts { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
 .edit-confirm .edit-acts { justify-content: flex-end; }
-.edit-delete { color: #b0301f; padding-left: 0; }
-.btn-pill.btn-danger { --accent: #b0301f; }
+.edit-delete { color: var(--danger); padding-left: 0; }
+.btn-pill.btn-danger { --accent-strong: var(--danger); }

@@ -11,7 +11,7 @@ import { BallLabel, YarnBall } from './art/YarnBall.tsx'
 import { ChartView } from './ChartView.tsx'
 import { ballLabel, chartTitle, progressLabel, rowNote } from './labels.ts'
 import { Thread } from './Thread.tsx'
-import { type Point, type Rect, threadEnds, type ThreadLayout } from './thread.ts'
+import { type Point, type Rect, randomThreadShape, threadEnds, type ThreadLayout } from './thread.ts'
 import { useLandscape, useShortLandscape } from './useLandscape.ts'
 import './work.css'
 
@@ -42,6 +42,8 @@ export function WorkScreen({ chart, project, highlight, columnSide, onForward, o
   const root = useRef<HTMLElement>(null)
   const chartBox = useRef<HTMLDivElement>(null)
   const ball = useRef<HTMLButtonElement>(null)
+  // При прокрутке нить может временно исчезать, поэтому форму держит экран.
+  const [shape] = useState(randomThreadShape)
   const [bandY, setBandY] = useState<number | null>(null)
   const [spots, setSpots] = useState<{ chart: Rect; ball: Point } | null>(null)
 
@@ -67,7 +69,7 @@ export function WorkScreen({ chart, project, highlight, columnSide, onForward, o
   const title = (
     <div className="work-head">
       <div className="work-head-main">
-        <button type="button" className="caps work-up" onClick={onBoard}>
+        <button type="button" className="btn-up work-up" onClick={onBoard}>
           ← Мои схемы
         </button>
         <span className="caps work-title">{chartTitle(chart, project)}</span>
@@ -152,7 +154,7 @@ export function WorkScreen({ chart, project, highlight, columnSide, onForward, o
           {actions}
         </>
       )}
-      {ends && <Thread ends={ends} portrait={!landscape} color={accent.hex} />}
+      {ends && active !== DONE && <Thread shape={shape} row={active} ends={ends} portrait={!landscape} color={accent.hex} />}
     </main>
   )
 }

@@ -22,9 +22,11 @@ export function ProjectPicker({ projects, value, error, onChange }: Props) {
             </button>
           )
         })}
-        <button type="button" className={newName !== null ? 'on' : ''} aria-pressed={newName !== null} onClick={() => onChange({ kind: 'new', name: newName ?? '' })}>
-          <span>+ Новое изделие</span>
-        </button>
+        {projects.length > 0 && (
+          <button type="button" className={newName !== null ? 'on' : ''} aria-pressed={newName !== null} onClick={() => onChange({ kind: 'new', name: newName ?? '' })}>
+            <span>+ Новое изделие</span>
+          </button>
+        )}
       </div>
       {newName !== null && (
         <input

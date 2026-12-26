@@ -36,14 +36,14 @@ describe('swatchLayout', () => {
     expect(done).toMatchObject({ done: true, knitH: done.h, needle: false })
   })
 
-  it('нить «вяжу сейчас» — только у текущей неготовой схемы', () => {
-    expect(swatchLayout(BACK, true).thread).toBe(true)
-    expect(swatchLayout(BACK, false).thread).toBe(false)
-    expect(swatchLayout({ ...SLEEVE, active: DONE }, true).thread).toBe(false)
+  it('отметка «вяжу сейчас» — только у текущей неготовой схемы', () => {
+    expect(swatchLayout(BACK, true).knitting).toBe(true)
+    expect(swatchLayout(BACK, false).knitting).toBe(false)
+    expect(swatchLayout({ ...SLEEVE, active: DONE }, true).knitting).toBe(false)
   })
 
-  it('неразмеченная — только набор на спице, без нити', () => {
+  it('неразмеченная — только набор на спице, без отметки', () => {
     const l = swatchLayout(FRONT, true)
-    expect(l).toMatchObject({ knitH: 0, done: false, needle: true, thread: false })
+    expect(l).toMatchObject({ knitH: 0, done: false, needle: true, knitting: false })
   })
 })

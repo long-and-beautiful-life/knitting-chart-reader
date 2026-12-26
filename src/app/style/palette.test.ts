@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { contrast } from './contrast.ts'
 import baseCss from './base.css?raw'
 import { CREAM, INK, MUSTARD, MUSTARD_TEXT, PAPER, SHEET } from './palette.ts'
 
@@ -18,5 +19,14 @@ describe('paper colours', () => {
     ['--cream', CREAM],
   ])('CSS %s matches palette.ts', (name, hex) => {
     expect(rootVar(name)).toBe(hex)
+  })
+})
+
+describe('small text on paper', () => {
+  it.each(['--mustard-text', '--muted', '--danger'])('%s stays readable on both backgrounds', (name) => {
+    const color = rootVar(name)!
+    for (const background of [PAPER, SHEET]) {
+      expect(contrast(color, background)).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })

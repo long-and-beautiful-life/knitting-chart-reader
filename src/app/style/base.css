@@ -5,7 +5,14 @@
   --sheet: #fbf6ea;
   --ink: #1b1815;
   --mustard: #e9a91f;
-  --mustard-text: #c08407;
+  --mustard-text: #855900;
+  --muted: #65594e;
+  --danger: #b0301f;
+  --type-label: 12px;
+  --type-small: 13px;
+  --type-note: 14px;
+  --type-body: 16px;
+  --type-heading: 20px;
   --cream: #fbf6ea;
   /* Только системные шрифты. В Futura нет кириллицы: Futura — для цифр, русский текст — Avenir Next. */
   --sans: 'Avenir Next', Avenir, 'Helvetica Neue', sans-serif;
@@ -32,14 +39,19 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 :where(.work, .sheet, .done-screen, .board, .upload) button { border: 0; background: none; padding: 0; color: var(--ink); }
 /* Главное действие — пилюля цвета изделия; второстепенное — подчёркнутая ссылка. */
 .btn-pill {
-  background: var(--accent); color: var(--cream); font-weight: 700; font-size: 16px; letter-spacing: .02em;
+  background: var(--accent-strong, var(--ink)); color: var(--cream); font-weight: 700; font-size: var(--type-body); letter-spacing: .02em;
   padding: 13px 22px; min-height: 44px; border-radius: 999px;
 }
 .btn-pill:disabled { opacity: .4; cursor: default; }
 .btn-link {
-  font-weight: 600; font-size: 16px; padding: 12px 6px; min-height: 44px;
-  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+  font-weight: 600; font-size: var(--type-body); padding: 10px 0; min-height: 44px;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
 }
+
+.btn-up { min-height: 44px; font-size: var(--type-note); font-weight: 600; color: var(--mustard-text); }
+.btn-link:hover, .btn-up:hover { text-decoration: underline 2px; text-underline-offset: 4px; }
+.btn-link:hover { text-decoration-color: var(--mustard); }
+.btn-link:focus-visible, .btn-up:focus-visible, .btn-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* Зерно: лёгкое, умножением по бумаге, не ловит касания. */
 .grain {
@@ -51,7 +63,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .chart-sheet { position: relative; z-index: var(--z-above-grain); background: var(--sheet); }
 
 .digits { font-family: var(--digits); }
-.caps { font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.caps { font-size: var(--type-label); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 
 /* «Уменьшение движения»: всё меняется мгновенно, включая inline-переходы. */
 @media (prefers-reduced-motion: reduce) {

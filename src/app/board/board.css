@@ -1,5 +1,4 @@
-/* Доска «Мои схемы». Всё под зерном (base.css): шапка и образцы — слой 1, нить — 0, клубок — в своём образце
-   (слой 1), поверх соседей слева. */
+/* Доска «Мои схемы». */
 .board {
   --pad-l: calc(34px + var(--safe-l)); --pad-r: calc(34px + var(--safe-r)); --pad-t: 24px;
   position: relative; height: 100%; overflow: auto; scroll-padding-top: 96px;
@@ -31,11 +30,10 @@
   transition: max-height .3s cubic-bezier(.3, .7, .2, 1), min-height .3s cubic-bezier(.3, .7, .2, 1), opacity .2s ease-out, visibility 0s;
 }
 /* У доски своего цвета нет: главная кнопка — тушью. */
-.board-add { --accent: var(--ink); font-size: 15px; padding: 11px 20px; white-space: nowrap; transition: padding .3s; }
-.board-up { min-height: 44px; font-size: 11px; color: var(--mustard-text); }
+.board-add { padding: 11px 20px; white-space: nowrap; transition: padding .3s; }
 .head-links { display: flex; gap: 22px; }
-.board-sum { color: var(--mustard-text); }
-.board-toggle { display: flex; gap: 14px; font-size: 14px; font-weight: 500; }
+.board-sum { color: var(--muted); font-size: var(--type-note); font-weight: 500; }
+.board-toggle { display: flex; gap: 14px; font-size: var(--type-body); font-weight: 500; }
 .board-toggle button { min-height: 44px; padding: 0 2px; }
 .board-toggle button.on { font-weight: 700; background: linear-gradient(to top, transparent 12px, var(--mustard) 12px, var(--mustard) 19px, transparent 19px); }
 
@@ -54,7 +52,7 @@
 
 /* Образцы разного размера стоят на общей нижней линии — по ней же висят бирки. */
 .board-grid { display: flex; flex-wrap: wrap; gap: 52px 56px; align-items: flex-end; justify-content: center; padding: 40px 0 20px; }
-/* Образцы — свой слой под шапкой; нить (раньше в разметке) — под образцами. */
+/* Образцы — свой слой под шапкой. */
 .board-grid { position: relative; z-index: 0; }
 
 /* Бирка висит под образцом и лишь краем заходит на него: у едва начатой схемы она не закрывает спицу. */
@@ -63,20 +61,23 @@
 /* Бирка не шире своего образца: длинное название переносится, а не ложится на соседей. */
 .swatch-tag {
   position: absolute; right: -14px; bottom: 0; background: #fffaf0; padding: 8px 12px 9px 21px; border-radius: 3px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 3px 8px rgb(0 0 0 / .08); font-size: 12px; line-height: 1.3; display: grid;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 3px 8px rgb(0 0 0 / .08); font-size: var(--type-small); line-height: 1.3; display: grid;
   width: max-content; max-width: calc(100% + 6px); text-align: left; text-wrap: balance; overflow-wrap: anywhere;
 }
-.swatch-tag small { font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1.5; }
-/* «Вяжу сейчас» — первой строкой бирки, цветом схемы: над образцом подпись спорила с нитью и булавкой. */
-.swatch-now { color: var(--accent); }
-.swatch-over { opacity: .55; }
+.swatch-tag small { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.5; }
+/* Первые ряды и наборный край целиком над биркой, даже при длинном названии. */
+.swatch[data-start] { padding-bottom: 0; }
+.swatch[data-start] .swatch-tag { position: relative; margin: 7px 0 0 auto; }
+.swatch-tag:has(.swatch-now)::before { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.swatch-now { color: var(--accent-strong); }
+.swatch-over { color: var(--muted); }
 .swatch-tag::before {
   content: ''; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
   background: var(--paper); box-shadow: inset 0 0 0 1.2px rgb(27 24 21 / .45);
 }
-.swatch-tag b { font-size: 13.5px; }
-.swatch-tag i { font-style: normal; opacity: .75; }
-.swatch-tag em { font-style: normal; font-weight: 700; color: var(--accent); }
+.swatch-tag b { font-size: var(--type-note); }
+.swatch-tag i { font-style: normal; color: var(--muted); }
+.swatch-tag em { font-style: normal; font-weight: 700; color: var(--accent-strong); }
 .swatch:focus-visible, .stack:focus-visible { outline: 2px solid var(--mustard); outline-offset: 6px; }
 
 /* стопка: образцы лежат друг на друге со сдвигом, сверху булавка; бирка — имя изделия */
@@ -94,7 +95,7 @@
 
 .board-empty { display: grid; justify-items: center; gap: 18px; text-align: center; padding-top: 6vh; max-width: 420px; }
 .board-empty p { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
-.board-empty .board-empty-hint { font-size: 13.5px; font-weight: 500; opacity: .6; }
+.board-empty .board-empty-hint { font-size: var(--type-note); font-weight: 500; color: var(--muted); }
 .board-new {
   width: 150px; height: 140px; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center;
   border: 1.6px dashed rgb(27 24 21 / .45); border-radius: 5px; font-size: 13px; font-weight: 600; opacity: .75;
@@ -104,9 +105,6 @@
 .board-new:hover, .board-new:focus-visible { opacity: 1; }
 .board-new:focus-visible { outline: 2px solid var(--mustard); outline-offset: 6px; }
 
-.board-ball { position: absolute; left: -36px; bottom: 4px; pointer-events: none; }
-.stack .board-ball { bottom: -34px; left: -30px; }
-.board-thread { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; overflow: visible; z-index: 0; }
 
 /* телефон: две колонки с прокруткой */
 @media (max-width: 640px) {
@@ -115,15 +113,13 @@
   .board-head-slot[data-stuck] h1 { height: 24px; }
   .board-head-slot[data-stuck] .board-toggle { display: none; }
   .board-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 22px; justify-items: center; }
-  .swatch { max-width: 100%; }
+  .swatch { max-width: min(100%, 150px); }
   .swatch-art { width: min(100%, 150px); }
-  .swatch-tag { right: -6px; font-size: 11px; max-width: min(150px, calc(100% + 6px)); }
-  .swatch-tag b { font-size: 12px; }
+  .swatch-tag { right: -6px; font-size: var(--type-label); max-width: min(150px, calc(100% + 6px)); }
+  .swatch-tag b { font-size: var(--type-small); }
   .board-new { width: 130px; height: 120px; }
   .board-side { justify-items: start; }
   .board-tools, .board-meta { justify-content: flex-start; gap: 6px 16px; }
-  .board-ball { left: -14px; }
-  .stack .board-ball { left: -12px; }
   /* стопка целиком — не шире образца на телефоне */
   .stack { --k: min(1, calc(140 / (var(--w) + var(--step) * (var(--n) - 1)))); }
 }
@@ -140,7 +136,7 @@
 .install-hint {
   position: fixed; z-index: 1; right: calc(18px + var(--safe-r)); bottom: calc(18px + var(--safe-b)); max-width: 300px;
   display: flex; gap: 6px; align-items: flex-start; background: #fffaf0; padding: 12px 6px 12px 16px; border-radius: 3px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 3px 8px rgb(0 0 0 / .08); transform: rotate(-1.2deg); font-size: 13.5px; line-height: 1.4;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 3px 8px rgb(0 0 0 / .08); transform: rotate(-1.2deg); font-size: var(--type-note); line-height: 1.4;
 }
 .install-hint p { margin: 0; }
 .install-hint button { flex: none; width: 44px; height: 44px; margin: -12px -2px -12px 0; font-size: 15px; opacity: .6; }

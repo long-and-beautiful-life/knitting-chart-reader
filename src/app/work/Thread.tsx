@@ -1,32 +1,35 @@
-// Нить от клубка к мазку: петля у клубка, затем плавный ход к краю схемы на высоте ряда.
+// Анимация только при смене ряда. Прокрутка и масштабирование двигают сам конец нити.
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ROUGH_THIN } from '../style/PaperDefs.tsx'
-import type { ThreadEnds } from './thread.ts'
+import { PULL_MS, threadPath, type ThreadEnds, type ThreadShape } from './thread.ts'
 
-/** Кривая нити. В портрете нить поднимается по полю справа от схемы. */
-function threadPath({ from, to, dir }: ThreadEnds, portrait: boolean): string {
-  const p = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`
-  const { x: fx, y: fy } = from
-  const { x: tx, y: ty } = to
-  if (portrait) {
-    const gx = tx + 8
-    return (
-      `M${p(fx, fy)} ` +
-      `C${p(fx + 20, fy - 50)}, ${p(fx - 30, fy - 70)}, ${p(fx - 6, fy - 36)} ` +
-      `C${p(fx + 10, fy - 10)}, ${p(gx, fy - 40)}, ${p(gx, Math.max(ty + 30, Math.min(fy - 60, ty + 120)))} ` +
-      `L${p(gx, ty + 20)} Q${p(gx, ty)}, ${p(tx, ty)}`
-    )
-  }
-  return (
-    `M${p(fx, fy)} ` +
-    `C${p(fx - dir * 30, fy - 54)}, ${p(fx + dir * 36, fy - 74)}, ${p(fx + dir * 12, fy - 36)} ` +
-    `C${p(fx - dir * 4, fy - 10)}, ${p(tx - dir * 68, ty + 6)}, ${p(tx, ty)}`
-  )
-}
+type Props = { shape: ThreadShape; ends: ThreadEnds; portrait: boolean; color: string; row: number }
 
-export function Thread({ ends, portrait, color }: { ends: ThreadEnds; portrait: boolean; color: string }) {
+export function Thread({ shape, ends, portrait, color, row }: Props) {
+  const previous = useRef(row)
+  const [elapsed, setElapsed] = useState(0)
+  useLayoutEffect(() => {
+    if (previous.current === row) return
+    previous.current = row
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const start = performance.now()
+    let frame: number
+    const tick = (now: number) => {
+      const ms = now - start
+      if (ms >= PULL_MS || reduced.matches) {
+        setElapsed(0)
+        return
+      }
+      setElapsed(ms)
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [row])
+
   return (
     <svg className="work-thread" aria-hidden>
-      <path d={threadPath(ends, portrait)} fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" filter={ROUGH_THIN} />
+      <path d={threadPath(ends, portrait, shape, elapsed)} fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" filter={ROUGH_THIN} />
     </svg>
   )
 }

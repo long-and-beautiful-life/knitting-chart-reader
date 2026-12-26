@@ -1,6 +1,6 @@
 // Вязаный образец: пунктир — вся схема, снизу растёт вязаная часть с фактурой, сверху на спице — петли.
 // Фактура — иллюстрация владелицы (textures.ts) со своим неровным краем; спица и петли — айдентика.
-import { type Ref, useId } from 'react'
+import { useId } from 'react'
 import type { Texture } from '../model/types.ts'
 import { INK, PAPER } from '../style/palette.ts'
 import { ROUGH } from '../style/PaperDefs.tsx'
@@ -12,12 +12,12 @@ const WOOD_DARK = '#8c6530'
 /** Шаг петель на спице, px. */
 const LOOP = 10
 
-type Props = { layout: SwatchLayout; color: string; texture: Texture; seed: number; knobRef?: Ref<SVGCircleElement> }
+type Props = { layout: SwatchLayout; color: string; texture: Texture; seed: number }
 
-export function Swatch({ layout: { w, h, knitH, done, needle }, color, texture, seed, knobRef }: Props) {
+export function Swatch({ layout: { w, h, knitH, done, needle }, color, texture, seed }: Props) {
   const id = useId()
   const y = h - knitH
-  const loops = Math.floor((w - 6) / LOOP)
+  const loops = Math.floor(w / LOOP)
   const art = knitH > 0 ? knit(texture, color, seed) : null
   return (
     <svg className="swatch-art" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden>
@@ -46,16 +46,19 @@ export function Swatch({ layout: { w, h, knitH, done, needle }, color, texture, 
       )}
       {needle && (
         <g filter={ROUGH}>
-          {/* петли сидят на спице: сначала петли, поверх — спица, будто продета сквозь них */}
-          {Array.from({ length: loops }, (_, i) => (
-            <ellipse key={i} cx={8 + i * LOOP} cy={y - 3} rx="3.3" ry="4.6" fill="none" stroke={color} strokeWidth="2.2" />
-          ))}
           <g transform={`rotate(-1.2 ${w / 2} ${y - 3})`}>
+            {Array.from({ length: loops }, (_, i) => (
+              <ellipse key={i} cx={(i + .5) * LOOP} cy={y - 3} rx="3.4" ry="5" fill="none" stroke={color} strokeWidth="2.6" />
+            ))}
             <path d={`M-16 ${y - 3} L${w + 14} ${y - 3}`} stroke={WOOD} strokeWidth="4.2" strokeLinecap="round" />
             {/* заострённый кончик */}
             <path d={`M${w + 14} ${y - 5.1} L${w + 24} ${y - 3} L${w + 14} ${y - 0.9} Z`} fill={WOOD} />
             <path d={`M-14 ${y - 4.4} L${w + 12} ${y - 4.4}`} stroke="#fbf6ea" strokeOpacity=".35" strokeWidth="1" strokeLinecap="round" />
-            <circle ref={knobRef} cx={-19} cy={y - 3} r="5.4" fill={WOOD_DARK} />
+            <circle cx={-19} cy={y - 3} r="5.4" fill={WOOD_DARK} />
+            {/* Передняя дужка каждой петли обвивает спицу поверх дерева. */}
+            {Array.from({ length: loops }, (_, i) => (
+              <path key={i} d={`M${i * LOOP + 3} ${y - 7} q-2 4 3 9`} fill="none" stroke={color} strokeWidth="3.4" strokeLinecap="round" />
+            ))}
           </g>
         </g>
       )}

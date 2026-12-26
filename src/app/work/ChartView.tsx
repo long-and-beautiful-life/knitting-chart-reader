@@ -141,8 +141,27 @@ export function ChartView({ chart, highlight, landscape, onBand }: Props) {
   const row = active === DONE ? null : rowBox(cal, active)
   const bandY = view && row ? (row.top + row.height + 2) * view.s + view.ty : null
   useLayoutEffect(() => {
-    onBand?.(bandY)
-  }, [bandY, onBand])
+    if (!onBand) return
+    // Пока CSS сдвигает слой, целевая координата ещё не совпадает с видимой линией.
+    const box = frame.current!
+    const layer = current?.animate && box.querySelector('.chart-layer')
+    const line = layer && layer.querySelector('.chart-thread')
+    if (!line || !layer) {
+      onBand(bandY)
+      return
+    }
+    let raf: number
+    const follow = () => {
+      if (layer.getAnimations().some((a) => a.playState === 'running')) {
+        onBand(line.getBoundingClientRect().top - box.getBoundingClientRect().top)
+        raf = requestAnimationFrame(follow)
+      } else {
+        onBand(bandY)
+      }
+    }
+    follow()
+    return () => cancelAnimationFrame(raf)
+  }, [bandY, current, onBand, image])
 
   return (
     <div
@@ -173,7 +192,7 @@ export function ChartView({ chart, highlight, landscape, onBand }: Props) {
         </div>
       )}
       {away && (
-        <button type="button" className="chart-return" onPointerDown={(e) => e.stopPropagation()} onClick={backToRow}>
+        <button type="button" className="btn-link chart-return" onPointerDown={(e) => e.stopPropagation()} onClick={backToRow}>
           к ряду {active}
         </button>
       )}

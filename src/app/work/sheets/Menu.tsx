@@ -1,13 +1,14 @@
 // Меню рабочего экрана: подсветка ряда, сторона колонки, переходы и строка о сохранении.
-import { useId } from 'react'
+import { type ReactNode, useId } from 'react'
 import { type AccentId, type ColumnSide, type Highlight } from '../../model/types.ts'
+import { ChartSample } from '../art/ChartSample.tsx'
 import { savedLine } from '../labels.ts'
 import { PaperSheet } from './PaperSheet.tsx'
 
 const HIGHLIGHT_OPTIONS: Option<Highlight>[] = [
-  { key: 'focus', label: 'Фокус', hint: 'остальное плавно гаснет' },
-  { key: 'progress', label: 'Прогресс', hint: 'провязанное тонировано' },
-  { key: 'ruler', label: 'Линейка', hint: 'только мазок и нить' },
+  { key: 'focus', label: 'Фокус', hint: 'Соседние ряды плавно гаснут' },
+  { key: 'progress', label: 'Прогресс', hint: 'Провязанные ряды тонированы' },
+  { key: 'ruler', label: 'Линейка', hint: 'Только мазок и нить' },
 ]
 const SIDE_OPTIONS: Option<ColumnSide>[] = [
   { key: 'left', label: 'Слева' },
@@ -16,20 +17,27 @@ const SIDE_OPTIONS: Option<ColumnSide>[] = [
 
 type Option<T> = { key: T; label: string; hint?: string }
 
-function Choice<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: Option<T>[]; onPick: (v: T) => void }) {
+function Choice<T extends string>({ label, value, options, onPick, preview }: {
+  label: string
+  value: T
+  options: Option<T>[]
+  onPick: (v: T) => void
+  preview?: (key: T) => ReactNode
+}) {
   const id = useId()
   return (
     <>
       <div id={id} className="caps sheet-lbl">
         {label}
       </div>
-      <div className="sheet-choice" role="group" aria-labelledby={id}>
-      {options.map((o) => (
-        <button key={o.key} type="button" className={value === o.key ? 'on' : ''} aria-pressed={value === o.key} onClick={() => onPick(o.key)}>
-          <span>{o.label}</span>
-          {o.hint && <small>{o.hint}</small>}
-        </button>
-      ))}
+      <div className={preview ? 'sheet-choice sheet-modes' : 'sheet-choice'} role="group" aria-labelledby={id}>
+        {options.map((o) => (
+          <button key={o.key} type="button" className={value === o.key ? 'on' : ''} aria-pressed={value === o.key} onClick={() => onPick(o.key)}>
+            {preview?.(o.key)}
+            <span>{o.label}</span>
+            {o.hint && <small>{o.hint}</small>}
+          </button>
+        ))}
       </div>
     </>
   )
@@ -65,22 +73,28 @@ export function Menu(p: Props) {
         </button>
       </div>
 
-      <Choice label="Подсветка ряда" value={p.highlight} options={HIGHLIGHT_OPTIONS} onPick={p.onHighlight} />
+      <Choice
+        label="Подсветка ряда"
+        value={p.highlight}
+        options={HIGHLIGHT_OPTIONS}
+        onPick={p.onHighlight}
+        preview={(mode) => <ChartSample mode={mode} />}
+      />
 
       <Choice label="Кнопки на планшете" value={p.columnSide} options={SIDE_OPTIONS} onPick={p.onColumnSide} />
 
       <div className="sheet-links">
-        <button type="button" onClick={p.onJump}>
+        <button type="button" className="btn-link" onClick={p.onJump}>
           Перейти к ряду…
         </button>
-        <button type="button" onClick={p.onChart}>
-          Схема…
+        <button type="button" className="btn-link" onClick={p.onChart}>
+          Изменить схему…
         </button>
-        <button type="button" onClick={p.onRecalibrate}>
+        <button type="button" className="btn-link" onClick={p.onRecalibrate}>
           Переразметить схему…
         </button>
-        <button type="button" onClick={p.onBoard}>
-          Мои схемы
+        <button type="button" className="btn-up" onClick={p.onBoard}>
+          ← Мои схемы
         </button>
       </div>
 

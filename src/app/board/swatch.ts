@@ -32,8 +32,8 @@ export type SwatchLayout = {
   done: boolean
   /** Спица с петлями на верхнем краю вязаного — пока не готово. */
   needle: boolean
-  /** Нить к клубку в углу — у текущей неготовой схемы. */
-  thread: boolean
+  /** Отметка «Вяжу сейчас» на бирке. */
+  knitting: boolean
 }
 
 export function swatchLayout(chart: Chart, current: boolean): SwatchLayout {
@@ -44,8 +44,8 @@ export function swatchLayout(chart: Chart, current: boolean): SwatchLayout {
   // чтобы не спорить с образцами, где уже есть вязаное.
   if (chart.calibration === null) {
     const [sw, sh] = SIZES[SIZES.length - 1]
-    return { w: sw, h: sh, tilt, knitH: 0, done: false, needle: true, thread: false }
+    return { w: sw, h: sh, tilt, knitH: 0, done: false, needle: true, knitting: false }
   }
   const knitH = done ? h : h * progress(chart.calibration, chart.active)
-  return { w, h, tilt, knitH, done, needle: !done, thread: current && !done }
+  return { w, h, tilt, knitH, done, needle: !done, knitting: current && !done }
 }

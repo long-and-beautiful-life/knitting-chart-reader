@@ -9,7 +9,7 @@ export const SHEET = '#fbf6ea'
 export const INK = '#1b1815'
 export const MUSTARD = '#e9a91f'
 /** Мелкие подписи горчицей — темнее мазка ради читаемости. */
-export const MUSTARD_TEXT = '#c08407'
+export const MUSTARD_TEXT = '#855900'
 /** Кремовый текст по акцентному цвету (клубок, кнопки). */
 export const CREAM = '#fbf6ea'
 
@@ -36,5 +36,6 @@ export const ACCENTS: Record<AccentId, { name: string; hex: string; ball: string
 
 /** Акцент схемы как CSS-переменная --accent для её экрана. Без акцента (листы доски) — тушь. */
 export function accentVars(accent?: AccentId): CSSProperties {
-  return { '--accent': accent ? ACCENTS[accent].hex : INK } as CSSProperties
+  const paint = accent && ACCENTS[accent]
+  return { '--accent': paint?.hex ?? INK, '--accent-strong': paint?.ball ?? INK } as CSSProperties
 }

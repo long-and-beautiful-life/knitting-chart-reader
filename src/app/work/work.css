@@ -9,8 +9,8 @@
 .work-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .work-head-main { display: grid; justify-items: start; min-width: 0; }
 /* «← Мои схемы» — как на доске изделия и в разметке; зона касания 44 px, но строка заголовка остаётся рядом. */
-.work-up { min-height: 44px; margin: -12px 0 -8px; font-size: 11px; color: var(--mustard-text); }
-.work-title { line-height: 1.45; opacity: .7; }
+.work-up { margin: -12px 0 -8px; }
+.work-title { line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
 .work-menu { font-size: 22px; line-height: 1; width: 44px; height: 44px; margin: -10px -12px 0 0; flex: none; }
 .work-num { display: grid; justify-items: start; text-align: left; }
 /* Отступ: верх цифры с неровным краем выходит за свою рамку и иначе врезается в подпись. */
@@ -22,10 +22,10 @@
 .work-note { font-size: 15px; font-weight: 500; margin-top: 6px; min-height: 1.4em; }
 .sheep { display: block; max-width: 100%; line-height: 0; }
 .sheep svg { display: block; width: 100%; height: auto; overflow: visible; }
-.work-cap { font-size: 12.5px; font-weight: 500; opacity: .7; margin-top: 2px; }
+.work-cap { font-size: var(--type-note); font-weight: 500; color: var(--muted); margin-top: 2px; }
 .work-acts { display: flex; align-items: flex-end; gap: 14px; }
 .work-back { display: grid; justify-items: center; gap: 4px; }
-.work-back .caps { font-size: 10.5px; letter-spacing: .14em; }
+.work-back .caps { font-size: var(--type-label); }
 .work-ball { display: block; border-radius: 50%; }
 .yarn-ball { display: block; overflow: visible; }
 .work-ball:active:not(:disabled) svg, .work-back:active:not(:disabled) svg { transform: scale(.96); }
@@ -41,10 +41,19 @@
   padding: calc(22px + var(--safe-t)) calc(22px + var(--safe-r)) calc(22px + var(--safe-b)) 26px;
 }
 .work.left .work-col { padding-left: calc(22px + var(--safe-l)); padding-right: 26px; }
-.work.land .work-number { margin-top: 22px; }
-.work.land .work-sheep { margin: 18px 0 0 -8px; }
-.work.land .work-acts { margin-top: auto; }
-.work.left .work-acts { flex-direction: row-reverse; justify-content: flex-end; }
+.work.land .work-number, .work.land .work-sheep { display: grid; justify-items: center; text-align: center; }
+.work.land .work-number { margin-top: clamp(14px, 4vh, 40px); }
+.work.land .work-num { justify-items: center; text-align: center; max-width: 100%; }
+.work.land .work-stamp { min-width: 0; max-width: 100%; transform-origin: center; }
+.work.land .big-number { max-width: 100%; height: auto; }
+.work.land .work-sheep { margin-top: clamp(8px, 2vh, 22px); }
+.work.land .work-acts { margin-top: auto; justify-content: center; }
+.work.left .work-acts { flex-direction: row-reverse; }
+/* На невысоком планшете оставляем место под длинное название и клубок. */
+@media (max-height: 680px) {
+  .work.land .work-sheep .sheep { max-width: 154px; }
+  .work.land .work-number { margin-top: 12px; }
+}
 /* телефон боком: колонка шире по доле экрана и плотнее по вертикали */
 .work.compact .work-col {
   width: clamp(200px, 34vw, 300px);
@@ -78,8 +87,7 @@
 .chart-return {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) rotate(-1.5deg);
   border: 0; padding: 9px 16px 10px; background: #fffaf0; color: var(--ink); border-radius: 3px;
-  font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
-  text-decoration-color: var(--accent); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .08);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .08);
 }
 
 /* «Деталь готова» */
