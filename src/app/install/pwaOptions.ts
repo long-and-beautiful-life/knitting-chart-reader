@@ -8,14 +8,12 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   injectRegister: 'script-defer',
   // Иконки и манифест и так попадают в кэш по globPatterns и от самого плагина — без повторов.
   includeManifestIcons: false,
+  // start_url и scope плагин берёт из base Vite: на GitHub Pages приложение живёт в подпапке, а не в корне.
   manifest: {
-    id: '/',
     name: 'Rowline',
     short_name: 'Rowline',
     description: 'Линейка для вязальных схем: где я сейчас, ряд за рядом',
     lang: 'ru',
-    start_url: '/',
-    scope: '/',
     display: 'standalone',
     orientation: 'any',
     background_color: PAPER,
@@ -29,7 +27,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   workbox: {
     // Всё, что собирает Vite, плюс пример схемы и иконки; манифест плагин добавляет сам. Без сети приложение открывается целиком.
     globPatterns: ['**/*.{js,css,html,svg,png}'],
-    navigateFallback: '/index.html',
+    navigateFallback: 'index.html',
     cleanupOutdatedCaches: true,
     // Новая версия берёт управление сразу, но страницу не перезагружает: вязальщицу посреди ряда не дёргаем,
     // новое приложение откроется при следующем запуске.
