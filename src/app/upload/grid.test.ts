@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import MOTIF5 from '../../../public/charts/motif5.png?inline'
 import { findGrid, type Pixels } from './grid.ts'
 import { readPng } from './png.testutil.ts'
+
+// Схемы в репозитории нет (авторские права): без файла, например в CI, её проверка пропускается.
+const MOTIF5 = Object.values(import.meta.glob<string>('../../../public/charts/motif5.png', { query: '?inline', import: 'default', eager: true }))[0]
 
 /** Белая картинка; paint(x, y) → серость 0…255 или undefined (белое). */
 function picture(width: number, height: number, paint: (x: number, y: number) => number | undefined): Pixels {
@@ -62,7 +64,7 @@ describe('findGrid', () => {
     expect(g?.lines).toBe(100)
   })
 
-  it('motif5: линии 27…2595, строка 24 px, 107 строк', async () => {
+  it.skipIf(!MOTIF5)('motif5: линии 27…2595, строка 24 px, 107 строк', async () => {
     const g = findGrid(await readPng(MOTIF5))
     expect(g).not.toBeNull()
     expect(Math.abs(g!.top - 27)).toBeLessThanOrEqual(1)
